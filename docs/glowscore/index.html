@@ -1,0 +1,1390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>GlowScore AI — Upload Your Photo, Get Your Beauty Score &amp; Fortune</title>
+<meta name="description" content="Upload a selfie and get your free GlowScore: beauty score, aura, personality vibe, luck and today's prediction. Just for fun — your photo never leaves your device." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#e9e2ff; --bg2:#f6f1ff; --card:#ffffff; --ink:#21103d; --muted:#5d4a7a;
+    --pink:#ff4d8d; --pink-ink:#ffffff; --lime:#b8e62e; --yellow:#ffc531; --blue:#4d7cff;
+    --line:#21103d; --shadow:#21103d; --soft:#efe9ff; --locked:#f3efff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#170b30; --bg2:#1f0f42; --card:#271453; --ink:#f6f1ff; --muted:#c9b8ec;
+      --line:#0d0620; --shadow:#0d0620; --soft:#311a66; --locked:#2c1760;
+    }
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{animation:none!important;transition:none!important} }
+  body{
+    margin:0; font-family:"Outfit",system-ui,sans-serif; color:var(--ink);
+    background:
+      radial-gradient(circle at 12% 4%, rgba(255,77,141,.35), transparent 34rem),
+      radial-gradient(circle at 92% 18%, rgba(77,124,255,.30), transparent 30rem),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  h1,h2,h3{font-family:"Bricolage Grotesque","Outfit",sans-serif; line-height:.98; margin:0}
+  p{margin:0}
+  button{font:inherit; cursor:pointer; min-height:48px}
+  button:focus-visible, input:focus-visible, a:focus-visible{outline:3px solid var(--blue); outline-offset:2px}
+  .wrap{max-width:1080px; margin:0 auto; padding:20px 18px 56px}
+
+  .topbar{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:6px 2px 18px}
+  .brand{font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:1.15rem; letter-spacing:-.02em}
+  .brand span{background:var(--yellow); color:#21103d; padding:2px 8px; border:2px solid var(--line); border-radius:999px; display:inline-block; transform:rotate(-2deg)}
+  .pill{font-weight:700; font-size:.85rem; background:var(--card); border:2px solid var(--line); border-radius:999px; padding:7px 12px; box-shadow:3px 3px 0 var(--shadow)}
+
+  .hero{display:grid; grid-template-columns:1.25fr .75fr; gap:26px; align-items:center; padding:18px 0 34px}
+  .kicker{display:inline-block; background:var(--lime); color:#21103d; font-weight:800; font-size:.82rem; letter-spacing:.06em; text-transform:uppercase; padding:6px 12px; border:2px solid var(--line); border-radius:999px; transform:rotate(-1.5deg)}
+  .hero h1{font-size:clamp(2.7rem,7.5vw,5.2rem); font-weight:800; letter-spacing:-.03em; margin:16px 0 14px}
+  .hero h1 em{font-style:normal; color:var(--pink); text-shadow:3px 3px 0 var(--yellow)}
+  .lede{font-size:clamp(1.05rem,2.4vw,1.3rem); color:var(--muted); max-width:34rem; line-height:1.45}
+  .hero-cta{display:flex; flex-wrap:wrap; gap:12px; margin-top:24px; align-items:center}
+  .btn{
+    border:2.5px solid var(--line); border-radius:16px; padding:13px 22px; font-weight:800; font-size:1.05rem;
+    background:var(--pink); color:var(--pink-ink); box-shadow:5px 5px 0 var(--shadow);
+    transition:transform .12s ease, box-shadow .12s ease; text-decoration:none; display:inline-flex; align-items:center; gap:8px; justify-content:center;
+  }
+  .btn:hover{transform:translate(-1px,-1px); box-shadow:6px 6px 0 var(--shadow)}
+  .btn:active{transform:translate(3px,3px); box-shadow:2px 2px 0 var(--shadow)}
+  .btn.secondary{background:var(--card); color:var(--ink)}
+  .btn.lime{background:var(--lime); color:#21103d}
+  .btn[disabled]{opacity:.55; cursor:not-allowed; transform:none}
+  .micro{font-size:.9rem; color:var(--muted)}
+
+  .sticker{
+    background:var(--card); border:2.5px solid var(--line); border-radius:26px; box-shadow:8px 8px 0 var(--shadow);
+    padding:24px; transform:rotate(2deg); text-align:center; position:relative;
+  }
+  .sticker .tag{position:absolute; top:-14px; right:16px; background:var(--yellow); color:#21103d; font-weight:800; border:2px solid var(--line); border-radius:999px; padding:4px 12px; transform:rotate(4deg); font-size:.85rem}
+  .sticker .big{font-family:"Bricolage Grotesque",sans-serif; font-size:clamp(4rem,10vw,6rem); font-weight:800; line-height:1; color:var(--pink)}
+  .sticker .cap{font-weight:700; font-size:1.1rem; margin-top:6px}
+  .sticker .sub{color:var(--muted); margin-top:6px; line-height:1.4}
+  .stars{display:flex; justify-content:center; gap:6px; margin-bottom:10px}
+  .stars svg{width:26px;height:26px}
+
+  section{margin-top:38px}
+  .sec-head{display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:10px; margin-bottom:16px}
+  .sec-head h2{font-size:clamp(1.7rem,4.5vw,2.5rem); font-weight:800; letter-spacing:-.02em}
+  .sec-head p{color:var(--muted)}
+
+  .tests{display:grid; grid-template-columns:repeat(4,1fr); gap:14px}
+  .test-card{
+    text-align:left; background:var(--card); color:var(--ink); border:2.5px solid var(--line); border-radius:20px;
+    padding:18px; box-shadow:5px 5px 0 var(--shadow); transition:transform .12s ease;
+    display:flex; flex-direction:column; gap:8px; min-height:168px;
+  }
+  .test-card:hover{transform:translateY(-3px) rotate(-.5deg)}
+  .test-card[aria-pressed="true"]{background:var(--yellow); color:#21103d}
+  .test-card .icon{width:44px;height:44px;border:2px solid var(--line);border-radius:13px;display:grid;place-items:center;background:var(--soft)}
+  .test-card[aria-pressed="true"] .icon{background:#fff}
+  .test-card .icon svg{width:24px;height:24px}
+  .test-card h3{font-size:1.2rem; font-weight:800}
+  .test-card p{color:var(--muted); font-size:.95rem; line-height:1.35}
+  .test-card[aria-pressed="true"] p{color:#4a3566}
+  .test-card .meta{margin-top:auto; font-weight:800; font-size:.82rem; text-transform:uppercase; letter-spacing:.05em}
+
+  .panel{background:var(--card); border:2.5px solid var(--line); border-radius:26px; box-shadow:8px 8px 0 var(--shadow); padding:clamp(20px,4vw,36px)}
+  .quiz-top{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap}
+  .quiz-title{font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:1.35rem}
+  .step-label{font-weight:700; color:var(--muted)}
+  .progress{height:14px; border:2px solid var(--line); border-radius:999px; background:var(--soft); overflow:hidden; margin:14px 0 22px}
+  .progress i{display:block; height:100%; width:0; background:repeating-linear-gradient(45deg,var(--pink) 0 12px,#ff7cab 12px 24px); transition:width .35s ease}
+  .name-row{display:flex; flex-wrap:wrap; gap:12px; align-items:end; margin-bottom:20px}
+  .name-row label{font-weight:700; display:block; margin-bottom:6px}
+  .name-row input{
+    font:inherit; font-size:1.05rem; padding:12px 14px; min-height:48px; border:2.5px solid var(--line);
+    border-radius:14px; background:var(--bg2); color:var(--ink); width:min(300px,100%);
+  }
+  .question{font-size:clamp(1.5rem,4.5vw,2.2rem); font-weight:800; letter-spacing:-.02em; margin-bottom:18px}
+  .options{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .option{
+    text-align:left; background:var(--bg2); color:var(--ink); border:2.5px solid var(--line); border-radius:16px;
+    padding:16px; font-weight:600; font-size:1.02rem; line-height:1.35; box-shadow:4px 4px 0 var(--shadow);
+    transition:transform .1s ease, background .1s ease; display:flex; gap:10px; align-items:flex-start;
+  }
+  .option:hover{background:var(--yellow); color:#21103d; transform:translateY(-2px)}
+  .option .letter{flex:0 0 auto; width:28px;height:28px;border:2px solid var(--line);border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.85rem;background:var(--card);color:var(--ink)}
+  .quiz-nav{display:flex; justify-content:space-between; margin-top:20px}
+  .ghost{background:none;border:none;color:var(--muted);font-weight:700;padding:10px 6px;text-decoration:underline;text-underline-offset:3px}
+  .ghost[hidden]{display:none}
+
+  .result{display:none}
+  .result.show{display:block}
+  .result-grid{display:grid; grid-template-columns:auto 1fr; gap:28px; align-items:center}
+  .ring-wrap{position:relative; width:210px; height:210px; margin:0 auto}
+  .ring-wrap svg{transform:rotate(-90deg)}
+  .ring-bg{fill:none; stroke:var(--soft); stroke-width:16}
+  .ring-fg{fill:none; stroke:var(--pink); stroke-width:16; stroke-linecap:round; transition:stroke-dashoffset 1s ease}
+  .ring-center{position:absolute; inset:0; display:grid; place-content:center; text-align:center}
+  .ring-center .score{font-family:"Bricolage Grotesque",sans-serif; font-size:3.6rem; font-weight:800; line-height:1}
+  .ring-center .of{color:var(--muted); font-weight:700}
+  .verdict{font-size:clamp(1.6rem,4.5vw,2.4rem); font-weight:800; letter-spacing:-.02em}
+  .verdict-text{color:var(--muted); font-size:1.08rem; line-height:1.5; margin-top:10px; max-width:36rem}
+  .mini-stats{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:20px}
+  .mini{background:var(--bg2); border:2px solid var(--line); border-radius:16px; padding:14px}
+  .mini .v{font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:1.5rem}
+  .mini .l{color:var(--muted); font-size:.88rem; font-weight:600; line-height:1.3}
+  .share-row{display:flex; flex-wrap:wrap; gap:12px; margin-top:22px}
+
+  .paywall{margin-top:22px; background:var(--locked); border:2.5px dashed var(--line); border-radius:22px; padding:clamp(18px,3.5vw,28px); display:grid; grid-template-columns:1.2fr .8fr; gap:22px; align-items:center}
+  .paywall h3{font-size:1.55rem; font-weight:800}
+  .paywall ul{margin:12px 0 0; padding:0; list-style:none; display:grid; gap:8px; color:var(--muted); font-weight:600}
+  .paywall li{display:flex; gap:9px; align-items:center}
+  .paywall li svg{width:17px;height:17px;flex:0 0 auto}
+  .price-box{text-align:center}
+  .price{font-family:"Bricolage Grotesque",sans-serif; font-size:3rem; font-weight:800; line-height:1}
+  .price small{font-size:1rem; color:var(--muted)}
+  .price-box .btn{width:100%; margin-top:14px; font-size:1.12rem; padding:16px}
+  .price-box .micro{margin-top:10px}
+
+  .how{display:grid; grid-template-columns:repeat(3,1fr); gap:14px}
+  .how article{background:var(--card); border:2.5px solid var(--line); border-radius:20px; padding:20px; box-shadow:5px 5px 0 var(--shadow)}
+  .how .n{font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:1rem; width:36px;height:36px;border:2px solid var(--line);border-radius:50%;display:grid;place-items:center;background:var(--lime);color:#21103d;margin-bottom:12px}
+  .how h3{font-size:1.15rem; margin-bottom:6px}
+  .how p{color:var(--muted); line-height:1.45}
+
+  .faq{display:grid; gap:12px}
+  details{background:var(--card); border:2.5px solid var(--line); border-radius:16px; padding:4px 18px; box-shadow:4px 4px 0 var(--shadow)}
+  summary{font-weight:800; cursor:pointer; padding:14px 0; min-height:48px; display:flex; align-items:center}
+  details p{color:var(--muted); line-height:1.5; padding-bottom:16px}
+  footer{margin-top:44px; text-align:center; color:var(--muted); font-size:.92rem; line-height:1.55}
+  .toast{
+    position:fixed; left:50%; bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transform:translate(-50%,80px); background:var(--ink); color:var(--bg2); font-weight:700;
+    padding:13px 20px; border-radius:999px; border:2px solid var(--line); opacity:0; transition:.25s ease; z-index:20; max-width:92vw; text-align:center;
+  }
+  .toast.show{transform:translate(-50%,0); opacity:1}
+
+  .photo-grid{display:grid; grid-template-columns:1fr 1fr; gap:22px; align-items:stretch}
+  .dropzone{
+    border:3px dashed var(--line); border-radius:22px; background:var(--bg2); min-height:340px;
+    display:grid; place-items:center; text-align:center; padding:24px; position:relative; overflow:hidden;
+    transition:background .15s ease, transform .15s ease;
+  }
+  .dropzone.drag{background:var(--yellow); color:#21103d; transform:scale(1.01)}
+  .dropzone img.preview{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:none}
+  .dropzone.has-photo img.preview{display:block}
+  .dropzone .dz-inner{position:relative; z-index:2; display:grid; justify-items:center; gap:10px}
+  .dropzone.has-photo .dz-inner{background:rgba(255,255,255,.92); color:#21103d; border:2px solid #21103d; border-radius:16px; padding:12px 16px; box-shadow:4px 4px 0 #21103d}
+  .dz-icon{width:64px;height:64px;border:2.5px solid var(--line);border-radius:20px;display:grid;place-items:center;background:var(--pink);color:#fff;box-shadow:4px 4px 0 var(--shadow)}
+  .dz-icon svg{width:32px;height:32px}
+  .dropzone h3{font-size:1.45rem; font-weight:800}
+  .dropzone p{color:var(--muted); line-height:1.45; max-width:20rem}
+  .dropzone.has-photo p{color:#4a3566}
+  .scanline{position:absolute; left:0; right:0; height:5px; top:-8px; background:var(--lime); box-shadow:0 0 22px 6px rgba(184,230,46,.85); z-index:3; display:none}
+  .dropzone.scanning .scanline{display:block; animation:scan 1.1s ease-in-out infinite alternate}
+  @keyframes scan{from{top:4%}to{top:94%}}
+  .photo-side{display:flex; flex-direction:column; gap:14px}
+  .photo-side label{font-weight:700; display:block; margin-bottom:6px}
+  .photo-side input[type="text"]{
+    font:inherit; font-size:1.05rem; padding:12px 14px; min-height:48px; border:2.5px solid var(--line);
+    border-radius:14px; background:var(--bg2); color:var(--ink); width:100%;
+  }
+  .gets{margin:0; padding:0; list-style:none; display:grid; gap:9px; font-weight:600; color:var(--muted)}
+  .gets li{display:flex; gap:9px; align-items:center}
+  .gets svg{width:18px;height:18px;flex:0 0 auto;color:var(--pink)}
+  .analyze-btn{width:100%; font-size:1.18rem; padding:17px}
+  .scan-status{font-weight:800; min-height:1.4em; text-align:center}
+  .privacy-note{display:flex; gap:9px; align-items:flex-start; color:var(--muted); font-size:.92rem; line-height:1.45}
+  .privacy-note svg{width:18px;height:18px;flex:0 0 auto;margin-top:2px}
+
+  .report{display:none; margin-top:26px}
+  .report.show{display:block}
+  .report-head{display:grid; grid-template-columns:190px auto 1fr; gap:26px; align-items:center}
+  .report-photo{width:190px; height:230px; object-fit:cover; border:2.5px solid var(--line); border-radius:22px; box-shadow:6px 6px 0 var(--shadow); transform:rotate(-2deg)}
+  .stat-bars{display:grid; grid-template-columns:1fr 1fr; gap:14px 26px; margin-top:26px}
+  .stat-bar .row{display:flex; justify-content:space-between; font-weight:800; margin-bottom:6px}
+  .stat-bar .track{height:14px; border:2px solid var(--line); border-radius:999px; background:var(--soft); overflow:hidden}
+  .stat-bar .fill{height:100%; width:0; border-radius:999px; transition:width .9s ease}
+  .fortune-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:22px}
+  .fortune{background:var(--bg2); border:2.5px solid var(--line); border-radius:18px; padding:16px; box-shadow:4px 4px 0 var(--shadow)}
+  .fortune .fl{font-weight:800; font-size:.8rem; text-transform:uppercase; letter-spacing:.06em; color:var(--pink); margin-bottom:7px; display:flex; align-items:center; gap:7px}
+  .fortune .fl svg{width:16px;height:16px}
+  .fortune .fv{font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:1.25rem; line-height:1.15}
+  .fortune p{color:var(--muted); line-height:1.45; margin-top:6px; font-size:.96rem}
+  .swatch{display:inline-block; width:20px; height:20px; border:2px solid var(--line); border-radius:50%; vertical-align:-4px; margin-right:7px}
+  .locked-rows{display:grid; gap:10px; margin-top:14px}
+  .locked-row{display:flex; align-items:center; gap:12px; font-weight:700}
+  .locked-row .blur-bar{flex:1; height:16px; border-radius:999px; background:repeating-linear-gradient(45deg,var(--soft) 0 10px,var(--locked) 10px 20px); border:2px solid var(--line); filter:blur(1.5px)}
+  .locked-row svg{width:17px;height:17px;flex:0 0 auto}
+
+  .paypal-box{margin-top:14px; min-height:52px}
+  .paypal-box:empty{display:none}
+  .pay-status{margin-top:10px; font-weight:700; line-height:1.4; min-height:1.4em}
+  .pay-status.error{color:#c81e5b}
+  @media (prefers-color-scheme: dark){ .pay-status.error{color:#ff8fb8} }
+  .checkout-off{margin-top:14px; background:var(--card); border:2.5px solid var(--line); border-radius:16px; padding:14px; font-weight:700; line-height:1.45}
+  .full-report{display:none}
+  .full-report.show{display:block}
+  .full-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:20px}
+  .full-card{background:var(--bg2); border:2.5px solid var(--line); border-radius:18px; padding:18px; box-shadow:4px 4px 0 var(--shadow)}
+  .full-card h3{font-size:1.25rem; margin-bottom:8px}
+  .full-card p,.full-card li{color:var(--muted); line-height:1.55}
+  .full-card ul{margin:8px 0 0; padding-left:20px; display:grid; gap:7px}
+  .certificate{margin-top:18px; text-align:center; background:var(--yellow); color:#21103d; border:2.5px solid var(--line); border-radius:22px; padding:26px 18px; box-shadow:6px 6px 0 var(--shadow)}
+  .certificate .cert-score{font-family:"Bricolage Grotesque",sans-serif; font-size:clamp(2.6rem,8vw,4.2rem); font-weight:800; line-height:1}
+  .certificate p{color:#4a3566; line-height:1.5; margin-top:8px}
+  @media (max-width:700px){ .full-grid{grid-template-columns:1fr} }
+
+  @media (max-width:820px){
+    .photo-grid{grid-template-columns:1fr}
+    .report-head{grid-template-columns:1fr; justify-items:center; text-align:center}
+    .fortune-grid{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:560px){
+    .stat-bars{grid-template-columns:1fr}
+    .fortune-grid{grid-template-columns:1fr}
+    .dropzone{min-height:300px}
+  }
+  @media (max-width:820px){
+    .hero{grid-template-columns:1fr; padding-top:6px}
+    .sticker{transform:rotate(1deg)}
+    .tests{grid-template-columns:1fr 1fr}
+    .result-grid{grid-template-columns:1fr; text-align:center}
+    .verdict-text{margin-inline:auto}
+    .paywall{grid-template-columns:1fr}
+    .how{grid-template-columns:1fr}
+  }
+  @media (max-width:560px){
+    .options{grid-template-columns:1fr}
+    .mini-stats{grid-template-columns:1fr 1fr 1fr; gap:8px}
+    .mini{padding:10px}
+    .mini .v{font-size:1.15rem}
+    .tests{grid-template-columns:1fr}
+    .test-card{min-height:0}
+    .topbar .pill{display:none}
+    .share-row .btn{flex:1 1 100%}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">Glow<span>Score</span> AI</div>
+    <div class="pill">Free photo reading · 30 seconds</div>
+  </div>
+
+  <header class="hero">
+    <div>
+      <span class="kicker">AI photo reading · just for fun</span>
+      <h1>Upload a selfie. Get your <em>GlowScore.</em></h1>
+      <p class="lede">One photo, one instant reading: your beauty score, aura, personality vibe, luck today, and a prediction written just for you. Share it and dare your friends to beat you.</p>
+      <div class="hero-cta">
+        <a class="btn" href="#photo">Analyze my photo
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <span class="micro">Free preview · Full report $3, unlocked only after PayPal confirms your payment</span>
+      </div>
+    </div>
+    <div class="sticker" aria-hidden="true">
+      <span class="tag">example score</span>
+      <div class="stars">
+        <svg viewBox="0 0 24 24" fill="#ffc531" stroke="#21103d" stroke-width="1.4"><path d="m12 2 3 6.6 7 .8-5.2 4.8 1.4 7L12 17.8 5.8 21.2l1.4-7L2 9.4l7-.8z"/></svg>
+        <svg viewBox="0 0 24 24" fill="#ffc531" stroke="#21103d" stroke-width="1.4"><path d="m12 2 3 6.6 7 .8-5.2 4.8 1.4 7L12 17.8 5.8 21.2l1.4-7L2 9.4l7-.8z"/></svg>
+        <svg viewBox="0 0 24 24" fill="#ffc531" stroke="#21103d" stroke-width="1.4"><path d="m12 2 3 6.6 7 .8-5.2 4.8 1.4 7L12 17.8 5.8 21.2l1.4-7L2 9.4l7-.8z"/></svg>
+      </div>
+      <div class="big">97%</div>
+      <div class="cap">Certified head-turner</div>
+      <p class="sub">This could be you. One selfie is all it takes.</p>
+    </div>
+  </header>
+
+  <section id="photo" aria-labelledby="photo-title">
+    <div class="sec-head">
+      <h2 id="photo-title">Your AI photo reading</h2>
+      <p>Free preview in seconds. The full report stays locked until PayPal confirms your payment.</p>
+    </div>
+    <div class="panel">
+      <div class="photo-grid">
+        <div class="dropzone" id="dropzone">
+          <img class="preview" id="photo-preview" alt="Your uploaded photo preview" />
+          <div class="scanline" aria-hidden="true"></div>
+          <div class="dz-inner">
+            <div class="dz-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            </div>
+            <h3 id="dz-title">Drop your selfie here</h3>
+            <p id="dz-text">or tap the button below. A clear, front-facing photo gets the best reading.</p>
+            <button class="btn secondary" id="pick-photo-btn" type="button">Choose a photo</button>
+          </div>
+          <input id="photo-input" type="file" accept="image/*" hidden />
+        </div>
+        <div class="photo-side">
+          <div>
+            <label for="photo-name">Your name <span class="micro">(optional, for your result card)</span></label>
+            <input id="photo-name" type="text" maxlength="24" placeholder="e.g. Alex" autocomplete="off" />
+          </div>
+          <ul class="gets">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Free preview: beauty score, aura &amp; luck today</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Full report: personality, love, money &amp; 30-day forecast</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m4 12.5 5 5L20 6.5"/></svg>Shareable result card to challenge your friends</li>
+          </ul>
+          <button class="btn analyze-btn" id="analyze-btn" type="button" disabled>Analyze my photo — free</button>
+          <p class="scan-status" id="scan-status" role="status"></p>
+          <p class="privacy-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+            <span>Your photo is read on your device only — it is never uploaded or stored. This is a playful entertainment reading, not a real measurement of you.</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="report" id="photo-report" aria-live="polite">
+        <div class="report-head">
+          <img class="report-photo" id="report-photo" alt="Your photo" />
+          <div class="ring-wrap">
+            <svg width="210" height="210" viewBox="0 0 210 210" aria-hidden="true">
+              <circle class="ring-bg" cx="105" cy="105" r="88"></circle>
+              <circle class="ring-fg" id="photo-ring" cx="105" cy="105" r="88"></circle>
+            </svg>
+            <div class="ring-center">
+              <div class="score" id="photo-score">0%</div>
+              <div class="of">beauty score</div>
+            </div>
+          </div>
+          <div>
+            <h3 class="verdict" id="photo-verdict"></h3>
+            <p class="verdict-text" id="photo-verdict-text"></p>
+          </div>
+        </div>
+
+        <div class="stat-bars" id="photo-stats"></div>
+
+        <div class="fortune-grid" id="photo-fortunes"></div>
+
+        <div class="share-row">
+          <button class="btn lime" id="photo-copy-btn" type="button">Copy my result</button>
+          <button class="btn secondary" id="photo-download-btn" type="button">Download result card</button>
+          <button class="btn secondary" id="photo-retake-btn" type="button">Try another photo</button>
+        </div>
+
+        <div class="paywall">
+          <div>
+            <h3>Your full report is locked</h3>
+            <div class="locked-rows" aria-hidden="true">
+              <div class="locked-row"><span>Personality deep-dive</span><span class="blur-bar"></span></div>
+              <div class="locked-row"><span>Love &amp; money predictions</span><span class="blur-bar"></span></div>
+              <div class="locked-row"><span>Your 30-day forecast</span><span class="blur-bar"></span></div>
+              <div class="locked-row"><span>Secret superpower &amp; certificate</span><span class="blur-bar"></span></div>
+            </div>
+            <ul>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Opens here only after PayPal confirms a completed $3 payment — no payment, no unlock.</span></li>
+            </ul>
+          </div>
+          <div class="price-box">
+            <div class="price">$3 <small>one time</small></div>
+            <div class="paypal-box" id="paypal-photo"></div>
+            <div class="checkout-off" id="checkout-off-photo" hidden>Pay $3 securely with PayPal above — your full report unlocks here as soon as PayPal confirms your completed payment.</div>
+            <button class="btn lime" id="view-full-photo" type="button" hidden style="width:100%;margin-top:14px">View your unlocked full report</button>
+            <p class="pay-status" id="pay-status-photo" role="status"></p>
+            <p class="micro">Pay securely with PayPal without leaving this page — your full report opens here only after PayPal confirms a completed $3.00 payment.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="pick-title">
+    <div class="sec-head">
+      <h2 id="pick-title">No photo? Pick a test</h2>
+      <p>Four 60-second tests. Zero science. Maximum bragging rights.</p>
+    </div>
+    <div class="tests" id="tests"></div>
+  </section>
+
+  <section id="quiz" aria-labelledby="quiz-heading">
+    <div class="panel" id="quiz-panel">
+      <div class="quiz-top">
+        <div class="quiz-title" id="quiz-heading">How Beautiful Are You?</div>
+        <div class="step-label" id="step-label">Question 1 of 5</div>
+      </div>
+      <div class="progress" aria-hidden="true"><i id="progress-bar"></i></div>
+
+      <div class="name-row" id="name-row">
+        <div>
+          <label for="name-input">Your name <span class="micro">(optional, for your result card)</span></label>
+          <input id="name-input" type="text" maxlength="24" placeholder="e.g. Alex" autocomplete="off" />
+        </div>
+      </div>
+
+      <h3 class="question" id="question"></h3>
+      <div class="options" id="options"></div>
+      <div class="quiz-nav">
+        <button class="ghost" id="back-btn" hidden>← Back</button>
+        <span></span>
+      </div>
+    </div>
+
+    <div class="panel result" id="result-panel" aria-live="polite">
+      <div class="result-grid">
+        <div class="ring-wrap">
+          <svg width="210" height="210" viewBox="0 0 210 210" aria-hidden="true">
+            <circle class="ring-bg" cx="105" cy="105" r="88"></circle>
+            <circle class="ring-fg" id="ring" cx="105" cy="105" r="88"></circle>
+          </svg>
+          <div class="ring-center">
+            <div class="score" id="score">0%</div>
+            <div class="of" id="score-of">beauty score</div>
+          </div>
+        </div>
+        <div>
+          <h3 class="verdict" id="verdict"></h3>
+          <p class="verdict-text" id="verdict-text"></p>
+          <div class="mini-stats" id="mini-stats"></div>
+        </div>
+      </div>
+
+      <div class="share-row">
+        <button class="btn lime" id="copy-btn" type="button">Copy my result</button>
+        <button class="btn secondary" id="download-btn" type="button">Download result card</button>
+        <button class="btn secondary" id="retake-btn" type="button">Retake</button>
+      </div>
+
+      <div class="paywall">
+        <div>
+          <h3>Your full report is locked</h3>
+          <ul id="locked-list"></ul>
+        </div>
+        <div class="price-box">
+          <div class="price">$3 <small>one time</small></div>
+          <div class="paypal-box" id="paypal-quiz"></div>
+          <div class="checkout-off" id="checkout-off-quiz" hidden>Pay $3 securely with PayPal above — your full report unlocks here as soon as PayPal confirms your completed payment.</div>
+          <button class="btn lime" id="view-full-quiz" type="button" hidden style="width:100%;margin-top:14px">View your unlocked full report</button>
+          <p class="pay-status" id="pay-status-quiz" role="status"></p>
+          <p class="micro">Pay securely with PayPal without leaving this page — your full report opens here only after PayPal confirms a completed $3.00 payment.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="full-report" id="full-report" aria-labelledby="full-report-title">
+    <div class="panel">
+      <div class="sec-head">
+        <h2 id="full-report-title">Your full GlowScore report</h2>
+        <p id="full-report-meta"></p>
+      </div>
+      <div id="full-report-body"></div>
+      <div class="share-row">
+        <button class="btn lime" id="full-copy-btn" type="button">Copy full report</button>
+        <button class="btn secondary" id="full-download-btn" type="button">Download full report</button>
+      </div>
+      <p class="micro" style="margin-top:14px">For entertainment only — a playful reading, not a real measurement of you.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="how-title">
+    <div class="sec-head"><h2 id="how-title">How it works</h2></div>
+    <div class="how">
+      <article><div class="n">1</div><h3>Upload one selfie</h3><p>Pick a clear photo you like. It is read on your device only and never uploaded anywhere.</p></article>
+      <article><div class="n">2</div><h3>Get your free preview</h3><p>Beauty score, aura, luck today and your lucky color — free, in seconds. Copy it or download the card.</p></article>
+      <article><div class="n">3</div><h3>Unlock the full report</h3><p>Personality, love, money and your 30-day forecast for $3 — it opens on this page only after PayPal confirms your completed payment. Then challenge your friends to beat your score.</p></article>
+    </div>
+  </section>
+
+  <section aria-labelledby="faq-title">
+    <div class="sec-head"><h2 id="faq-title">Honest answers</h2></div>
+    <div class="faq">
+      <details>
+        <summary>Is this score real?</summary>
+        <p>No. GlowScore AI is entertainment only — a playful reading based on your photo's light and color, plus a fun fortune generator. It does not identify you, and it is not a real measurement of your looks, luck, or worth.</p>
+      </details>
+      <details>
+        <summary>What happens to my photo?</summary>
+        <p>Nothing leaves your device. Your photo is read right here in your browser to make your preview — it is never uploaded, stored, or shared. Close the page and it's gone.</p>
+      </details>
+      <details>
+        <summary>What do I get for $3?</summary>
+        <p>The full report: personality deep-dive, love and money predictions, your 30-day forecast, your secret superpower, and a certificate-style card. The free preview is always free. The full report opens on this page only after PayPal confirms a completed $3.00 payment — if payment isn't completed, it stays locked. Once unlocked, this browser remembers your access so you can come back to it.</p>
+      </details>
+      <details>
+        <summary>How does paying work?</summary>
+        <p>After your free preview, pay $3.00 through the PayPal button in the locked-report box. As soon as PayPal confirms the completed payment, your full report opens right here on this page. If you cancel, the payment fails, or the confirmed amount doesn't match $3.00, the report stays locked; if you were charged, keep your PayPal receipt and open a case in PayPal's Resolution Center with the order ID.</p>
+      </details>
+      <details>
+        <summary>Do I need an account?</summary>
+        <p>No account and no email. Type a name if you want it on your result card — it never leaves your device.</p>
+      </details>
+    </div>
+  </section>
+
+  <footer>
+    <p>GlowScore AI is a joke, lovingly made. Scores and predictions are for fun and bragging only —<br />they say nothing real about you. You're doing great.</p>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============================================================
+     PAYPAL CONFIG — live checkout.
+     The owner's live PayPal app Client ID (a public identifier,
+     from developer.paypal.com > Apps & Credentials). Checkout
+     charges exactly $3.00 USD; the full report unlocks only
+     after PayPal confirms a completed capture (see below).
+     ============================================================ */
+  var PAYPAL_CLIENT_ID = "BAAWyZGDZpM6Sok9CjFPf917V2VfaxEUYOCHLNjm4-4qmvhSUD6PdabKjeou5QbbUol6ZHW71GdV09IgiQ";
+  var FULL_REPORT_PRICE = "3.00";
+  var FULL_REPORT_CURRENCY = "USD";
+
+  var ICONS = {
+    sparkle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>',
+    clover:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="9" cy="9" r="4.5"/><circle cx="15" cy="9" r="4.5"/><circle cx="9" cy="15" r="4.5"/><circle cx="15" cy="15" r="4.5"/></svg>',
+    crown:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.6 10H4.6z"/></svg>',
+    bolt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>',
+    lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'
+  };
+
+  var TESTS = [
+    {
+      id:"beauty", icon:"sparkle", title:"How Beautiful Are You?", short:"The classic. Five questions stand between you and glory.",
+      meta:"The classic", scoreOf:"beauty score", floor:57, ceil:99,
+      stats:["Smile power","Aura glow","Head-turn rate"],
+      locked:["Your strongest feature, ranked","Your secret aura color","Your celebrity energy match","Certificate-style result card"],
+      questions:[
+        {q:"You walk into a room. What happens?", a:[["Heads turn. Obviously.",4],["Someone smiles at me",3],["I find the snacks first",2],["I blend in like a ninja",1]]},
+        {q:"Pick a compliment you'd love to hear:", a:[["“You look like a movie star”",4],["“You have the best smile”",3],["“You always look so fresh”",3],["“You seem… well-rested”",1]]},
+        {q:"Your camera roll is mostly…", a:[["Selfies. Great ones.",4],["Photos with friends",3],["Food and screenshots",2],["Blurry accidents",1]]},
+        {q:"Choose your superpower:", a:[["Perfect hair, always",4],["Skin that glows on command",3],["Outfits that always match",2],["Never looking tired",2]]},
+        {q:"Be honest: your mirror relationship?", a:[["We are best friends",4],["Mostly friendly",3],["It's complicated",2],["We avoid each other",1]]}
+      ],
+      bands:[
+        [92,"Certified head-turner","Statistically impossible levels of glow. Mirrors file complaints. Strangers write poems. Your group chat has a fan club and you know it."],
+        [82,"Dangerously good-looking","You cause minor traffic delays just by existing near roads. The camera loves you and honestly, same."],
+        [72,"Quietly stunning","You don't chase attention — it finds you, usually while you're buying bread. Effortless is your whole brand."],
+        [0,"Undercover beauty","A slow-burn masterpiece. The world hasn't caught on yet, which honestly makes you more interesting than everyone above you."]
+      ]
+    },
+    {
+      id:"luck", icon:"clover", title:"How Lucky Are You Today?", short:"Will today love you back? The universe has opinions.",
+      meta:"Daily vibes", scoreOf:"luck score", floor:9, ceil:99,
+      stats:["Coin-flip wins","Green-light rate","Found-money odds"],
+      locked:["Your lucky number today","The hour your luck peaks","What to absolutely avoid today","Your fortune-cookie verdict"],
+      questions:[
+        {q:"You drop your toast. It lands…", a:[["Butter side up. Every time.",4],["Sideways, somehow fine",3],["Butter side down",1],["On the cat",2]]},
+        {q:"A coin flip decides something important. You call…", a:[["Heads — and win",4],["Tails — and win",4],["Whatever, I lose anyway",1],["Best of three. Then five.",2]]},
+        {q:"Your relationship with queues?", a:[["A new till opens for me",4],["Normal queue, normal wait",2],["I always pick the slowest",1],["I am the reason it's slow",2]]},
+        {q:"You find money on the street…", a:[["Regularly. It's a gift.",4],["Once, and I still think about it",3],["Never. Not once.",1],["I find other people's receipts",2]]},
+        {q:"Pick a number:", a:[["7, obviously",4],["13, I fear nothing",3],["42, for the culture",3],["My birthday, always",2]]}
+      ],
+      bands:[
+        [88,"Universe's favorite child","Buy the ticket. Send the text. Ask for the raise. Today the simulation is rigged in your favor and everyone can tell."],
+        [68,"Seriously lucky","Green lights, short queues, and the last slice is somehow always yours. Ride the wave, don't question it."],
+        [45,"Normal-person luck","Wins and losses in fair measure. Today is a solid B-minus from the universe. Not bad. Not a movie."],
+        [0,"Cursed (affectionately)","Toast fears you. Queues grow for you. Stay home, wrap up, and let tomorrow try again. We believe in you."]
+      ]
+    },
+    {
+      id:"main", icon:"crown", title:"Main Character Energy?", short:"Are you the star of the movie, or an extra with lines?",
+      meta:"Movie energy", scoreOf:"main character score", floor:18, ceil:99,
+      stats:["Entrance drama","Plot armor","Soundtrack quality"],
+      locked:["Your movie genre","Your iconic catchphrase","Your sidekick assignment","Your season-finale prediction"],
+      questions:[
+        {q:"It's raining. You…", a:[["Stare out the window, thinking deep thoughts",4],["Run through it like a film scene",3],["Complain, loudly, to no one",2],["Check the weather app. Again.",1]]},
+        {q:"Your life soundtrack right now:", a:[["An epic orchestral build-up",4],["A catchy pop anthem",3],["Lo-fi beats, probably",2],["Silence. And a fridge hum.",1]]},
+        {q:"At a party, you are…", a:[["The story everyone tells tomorrow",4],["In the kitchen, deep in conversation",3],["Dancing like nobody's filming (they are)",3],["Leaving early, mysteriously",2]]},
+        {q:"Something goes wrong. You…", a:[["This is my character development arc",4],["Fix it, then tell the story forever",3],["Panic, then fix it",2],["It was never my problem",1]]},
+        {q:"Pick an entrance:", a:[["Slow motion, wind in hair",4],["Bursting in with big news",3],["Arriving fashionably late",3],["Already there. Nobody saw me arrive.",1]]}
+      ],
+      bands:[
+        [88,"Undisputed main character","Cameras follow you. Subplots bend around you. Somewhere, a narrator is describing your breakfast. Iconic behavior."],
+        [68,"Strong lead energy","You get the close-ups and the best lines. The audience is rooting for you and your enemies are nervous."],
+        [45,"Beloved supporting role","Funny, loyal, unforgettable in every scene you're in. The fans demand a spin-off. Honestly? Fair."],
+        [0,"Mysterious background figure","Three seconds of screen time, infinite theories. The fandom has a wiki page about you. Respect."]
+      ]
+    },
+    {
+      id:"chaos", icon:"bolt", title:"How Chaotic Are You?", short:"A scientific* measure of your personal mayhem. *Not scientific.",
+      meta:"Mayhem meter", scoreOf:"chaos score", floor:7, ceil:99,
+      stats:["Plan destruction","Group-chat chaos","Impulse purchases"],
+      locked:["Your chaos origin story","Your most dangerous hour","Your emergency contact's review","A warning label, just for you"],
+      questions:[
+        {q:"Your plans for tonight?", a:[["Unknown. Even to me.",4],["A plan exists. It will not survive.",3],["Dinner, then home like an adult",1],["I am the plan. People fear this.",4]]},
+        {q:"Your phone battery right now?", a:[["3% and I'm at peace",4],["Charging. Somewhere. Maybe.",3],["100%. I am prepared.",1],["My phone is… somewhere",4]]},
+        {q:"You see a big red button labeled DO NOT PRESS:", a:[["Already pressed it",4],["Thinking about pressing it",3],["Walking away. Slowly. Backwards.",1],["Asking what it does, then pressing",3]]},
+        {q:"Your desk / room situation:", a:[["Organized chaos. I know where everything is.",3],["A disaster zone with Wi-Fi",4],["Spotless. Suspiciously spotless.",1],["There is a chair. It holds clothes.",2]]},
+        {q:"Group trip planning. You are…", a:[["The reason for the group chat rules",4],["Booking things at 2 a.m.",3],["The spreadsheet person",1],["Just showing up. Vibes only.",3]]}
+      ],
+      bands:[
+        [88,"Certified agent of chaos","Plans fear you. Group chats have rules because of you. Somewhere a spreadsheet just gave up. Never change."],
+        [68,"Delightfully unhinged","You keep life interesting and your friends slightly nervous. The stories are worth it. Mostly."],
+        [45,"Controlled chaos","A little spice, a little structure. You can be trusted with plans and occasionally with secrets."],
+        [0,"Suspiciously calm","Routines. Charged phone. Matching socks. Either you're the most stable person alive, or the final boss."]
+      ]
+    }
+  ];
+
+  var state = { test: TESTS[0], step: 0, answers: [] };
+
+  var $ = function(id){ return document.getElementById(id); };
+  var testsEl = $("tests"), qEl = $("question"), optEl = $("options"),
+      stepEl = $("step-label"), barEl = $("progress-bar"), backBtn = $("back-btn"),
+      quizPanel = $("quiz-panel"), resultPanel = $("result-panel"), nameInput = $("name-input");
+
+  TESTS.forEach(function(t){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "test-card"; b.setAttribute("aria-pressed", t === state.test ? "true" : "false");
+    b.innerHTML = '<span class="icon">' + ICONS[t.icon] + '</span><h3></h3><p></p><span class="meta"></span>';
+    b.querySelector("h3").textContent = t.title;
+    b.querySelector("p").textContent = t.short;
+    b.querySelector(".meta").textContent = t.meta + " · 5 questions";
+    b.addEventListener("click", function(){
+      state.test = t; state.step = 0; state.answers = [];
+      Array.prototype.forEach.call(testsEl.children, function(c){ c.setAttribute("aria-pressed","false"); });
+      b.setAttribute("aria-pressed","true");
+      resultPanel.classList.remove("show"); quizPanel.style.display = "";
+      renderQuestion();
+      document.getElementById("quiz").scrollIntoView({behavior:"smooth", block:"start"});
+    });
+    testsEl.appendChild(b);
+  });
+
+  function renderQuestion(){
+    var t = state.test, item = t.questions[state.step];
+    $("quiz-heading").textContent = t.title;
+    stepEl.textContent = "Question " + (state.step + 1) + " of " + t.questions.length;
+    barEl.style.width = (state.step / t.questions.length * 100) + "%";
+    $("name-row").style.display = state.step === 0 ? "" : "none";
+    qEl.textContent = item.q;
+    optEl.innerHTML = "";
+    item.a.forEach(function(opt, i){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "option";
+      b.innerHTML = '<span class="letter">' + "ABCD"[i] + '</span><span></span>';
+      b.querySelector("span:last-child").textContent = opt[0];
+      b.addEventListener("click", function(){
+        state.answers[state.step] = opt[1];
+        if (state.step < t.questions.length - 1){ state.step++; renderQuestion(); }
+        else showResult();
+      });
+      optEl.appendChild(b);
+    });
+    backBtn.hidden = state.step === 0;
+  }
+
+  backBtn.addEventListener("click", function(){
+    if (state.step > 0){ state.step--; renderQuestion(); }
+  });
+
+  function computeScore(){
+    var t = state.test;
+    var max = t.questions.length * 4, min = t.questions.length * 1;
+    var sum = state.answers.reduce(function(s,v){ return s + (v||1); }, 0);
+    var ratio = (sum - min) / (max - min);
+    // A name adds a tiny personal twist so friends get different scores.
+    var name = nameInput.value.trim();
+    if (name){
+      var h = 0; for (var i=0;i<name.length;i++) h = (h*31 + name.charCodeAt(i)) % 997;
+      ratio = Math.min(1, Math.max(0, ratio + ((h % 7) - 3) / 100));
+    }
+    return Math.round(t.floor + ratio * (t.ceil - t.floor));
+  }
+
+  var lastResult = null;
+  var lastContextSource = null;
+
+  function showResult(){
+    var t = state.test, score = computeScore();
+    var band = t.bands.filter(function(b){ return score >= b[0]; })[0] || t.bands[t.bands.length-1];
+    var name = nameInput.value.trim();
+    lastResult = { test:t, score:score, title:band[1], text:band[2], name:name };
+    lastContextSource = "quiz";
+    refreshUnlockUI(false);
+
+    quizPanel.style.display = "none";
+    resultPanel.classList.add("show");
+    maybeRenderPayPalButtons("quiz");
+    $("score-of").textContent = t.scoreOf;
+    $("verdict").textContent = (name ? name + ", you're a " : "You're a ") + band[1].toLowerCase() + ".";
+    $("verdict-text").textContent = band[2];
+
+    var offsets = [4, -6, 9];
+    $("mini-stats").innerHTML = t.stats.map(function(label, i){
+      var v = Math.max(3, Math.min(99, score + offsets[i]));
+      return '<div class="mini"><div class="v">' + v + '%</div><div class="l">' + label + '</div></div>';
+    }).join("");
+
+    $("locked-list").innerHTML = t.locked.map(function(item){
+      return "<li>" + ICONS.lock + "<span>" + item + "</span></li>";
+    }).join("");
+
+    // Animate ring + count
+    var ring = $("ring"), C = 2 * Math.PI * 88;
+    ring.style.strokeDasharray = C;
+    ring.style.strokeDashoffset = C;
+    var scoreEl = $("score"), start = null;
+    function tick(ts){
+      if (!start) start = ts;
+      var p = Math.min(1, (ts - start) / 900);
+      scoreEl.textContent = Math.round(score * p) + "%";
+      ring.style.strokeDashoffset = C * (1 - (score/100) * p);
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+
+    resultPanel.scrollIntoView({behavior:"smooth", block:"start"});
+  }
+
+  function toast(msg){
+    var el = $("toast"); el.textContent = msg; el.classList.add("show");
+    setTimeout(function(){ el.classList.remove("show"); }, 2600);
+  }
+
+  function shareText(){
+    var r = lastResult;
+    return "I scored " + r.score + "% on \"" + r.test.title + "\" — officially a " +
+      r.title.toLowerCase() + ". Think you can beat me? Try GlowScore AI and share your score!";
+  }
+
+  $("copy-btn").addEventListener("click", function(){
+    var text = shareText();
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast("Result copied — paste it anywhere."); },
+        function(){ toast(text); });
+    } else { toast(text); }
+  });
+
+  $("download-btn").addEventListener("click", function(){
+    var r = lastResult; if (!r) return;
+    var c = document.createElement("canvas"); c.width = 1080; c.height = 1350;
+    var x = c.getContext("2d");
+    x.fillStyle = "#e9e2ff"; x.fillRect(0,0,1080,1350);
+    x.fillStyle = "#ff4d8d"; x.beginPath(); x.arc(120,140,190,0,7); x.fill();
+    x.fillStyle = "#4d7cff"; x.beginPath(); x.arc(990,1210,230,0,7); x.fill();
+    x.fillStyle = "#ffffff"; roundRect(x,90,190,900,970,48); x.fill();
+    x.lineWidth = 6; x.strokeStyle = "#21103d"; roundRect(x,90,190,900,970,48); x.stroke();
+    x.textAlign = "center"; x.fillStyle = "#21103d";
+    x.font = "800 44px Outfit, sans-serif";
+    x.fillText("GlowScore AI", 540, 300);
+    x.font = "700 40px Outfit, sans-serif"; x.fillStyle = "#5d4a7a";
+    wrapText(x, r.test.title, 540, 380, 760, 50);
+    x.fillStyle = "#ff4d8d"; x.font = "800 300px Outfit, sans-serif";
+    x.fillText(r.score + "%", 540, 720);
+    x.fillStyle = "#21103d"; x.font = "800 58px Outfit, sans-serif";
+    wrapText(x, (r.name ? r.name + ": " : "") + r.title, 540, 830, 780, 68);
+    x.font = "600 36px Outfit, sans-serif"; x.fillStyle = "#5d4a7a";
+    wrapText(x, "Think you can beat me? Take the test!", 540, 1010, 760, 46);
+    var a = document.createElement("a");
+    a.download = "glowscore-" + r.test.id + "-" + r.score + ".png";
+    a.href = c.toDataURL("image/png");
+    a.click();
+    toast("Result card downloaded.");
+  });
+
+  function roundRect(x, a, b, w, h, r){
+    x.beginPath();
+    x.moveTo(a+r,b); x.arcTo(a+w,b,a+w,b+h,r); x.arcTo(a+w,b+h,a,b+h,r);
+    x.arcTo(a,b+h,a,b,r); x.arcTo(a,b,a+w,b,r); x.closePath();
+  }
+  function wrapText(x, text, cx, y, maxW, lh){
+    var words = text.split(" "), line = "", lines = [];
+    words.forEach(function(w){
+      var test = line ? line + " " + w : w;
+      if (x.measureText(test).width > maxW && line){ lines.push(line); line = w; } else line = test;
+    });
+    if (line) lines.push(line);
+    lines.forEach(function(l, i){ x.fillText(l, cx, y + i*lh); });
+  }
+
+  $("retake-btn").addEventListener("click", function(){
+    state.step = 0; state.answers = [];
+    resultPanel.classList.remove("show"); quizPanel.style.display = "";
+    renderQuestion();
+    document.getElementById("quiz").scrollIntoView({behavior:"smooth", block:"start"});
+  });
+
+  /* ---------- Photo reading (free preview) ----------
+     The photo is analyzed on-device from its light and color.
+     The paid full report is generated further down, and only
+     after PayPal confirms a completed capture. */
+  var photoState = { url: null, img: null, result: null };
+  var dropzone = $("dropzone"), photoInput = $("photo-input"), photoPreview = $("photo-preview"),
+      analyzeBtn = $("analyze-btn"), scanStatus = $("scan-status"), photoReport = $("photo-report");
+
+  $("pick-photo-btn").addEventListener("click", function(){ photoInput.click(); });
+  photoInput.addEventListener("change", function(){
+    if (photoInput.files && photoInput.files[0]) loadPhoto(photoInput.files[0]);
+  });
+  ["dragenter","dragover"].forEach(function(ev){
+    dropzone.addEventListener(ev, function(e){ e.preventDefault(); dropzone.classList.add("drag"); });
+  });
+  ["dragleave","drop"].forEach(function(ev){
+    dropzone.addEventListener(ev, function(e){ e.preventDefault(); dropzone.classList.remove("drag"); });
+  });
+  dropzone.addEventListener("drop", function(e){
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) loadPhoto(f);
+  });
+
+  function loadPhoto(file){
+    if (!/^image\//.test(file.type)){ toast("Please choose an image file."); return; }
+    if (photoState.url) URL.revokeObjectURL(photoState.url);
+    photoState.url = URL.createObjectURL(file);
+    photoState.result = null;
+    var img = new Image();
+    img.onload = function(){
+      photoState.img = img;
+      photoPreview.src = photoState.url;
+      dropzone.classList.add("has-photo");
+      $("dz-title").textContent = "Looking good.";
+      $("dz-text").textContent = "Ready when you are — hit analyze for your free preview.";
+      $("pick-photo-btn").textContent = "Change photo";
+      analyzeBtn.disabled = false;
+      scanStatus.textContent = "";
+      photoReport.classList.remove("show");
+    };
+    img.onerror = function(){ toast("That photo could not be opened. Try another one."); };
+    img.src = photoState.url;
+  }
+
+  function mulberry32(a){
+    return function(){
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, Math.round(v))); }
+
+  var PREDICTIONS = [
+    ["A compliment is coming your way today","Someone notices your glow before you say a word. Accept it like you already knew."],
+    ["Today is a main-character day","An ordinary moment turns into your favorite story of the week. Say yes to the plan."],
+    ["Money energy is warming up","A small win — a discount, a refund, a found bill — is closer than you think."],
+    ["Someone is thinking about you","A message, a memory, a name that pops up twice. That's not a coincidence today."],
+    ["Your luck peaks in the evening","Save the bold move for later today. The universe is scheduling your moment."],
+    ["A door you forgot about reopens","An old idea or contact returns with better timing than before. Don't ignore it."]
+  ];
+  var PALETTE = [
+    [255,77,141,"Hot pink"],[255,197,49,"Golden yellow"],[184,230,46,"Electric lime"],
+    [77,124,255,"Royal blue"],[155,89,255,"Violet"],[255,122,69,"Sunset orange"],
+    [46,204,180,"Mint teal"],[255,92,92,"Coral red"]
+  ];
+  var DAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+  var AURAS = ["Golden-hour aura","Electric aura","Velvet aura","Sunbeam aura","Moonlight aura","Firework aura"];
+
+  function analyzePhoto(){
+    var img = photoState.img;
+    var c = document.createElement("canvas"); c.width = 64; c.height = 64;
+    var x = c.getContext("2d");
+    var s = Math.max(64 / img.naturalWidth, 64 / img.naturalHeight);
+    var w = img.naturalWidth * s, h = img.naturalHeight * s;
+    x.drawImage(img, (64 - w) / 2, (64 - h) / 2, w, h);
+    var data = x.getImageData(0, 0, 64, 64).data;
+    var r = 0, g = 0, b = 0, lum = 0, sat = 0, n = 0, hash = 2166136261;
+    for (var i = 0; i < data.length; i += 4){
+      r += data[i]; g += data[i+1]; b += data[i+2];
+      var mx = Math.max(data[i], data[i+1], data[i+2]), mn = Math.min(data[i], data[i+1], data[i+2]);
+      sat += mx ? (mx - mn) / mx : 0;
+      lum += 0.2126 * data[i] + 0.7152 * data[i+1] + 0.0722 * data[i+2];
+      if (i % 388 === 0){ hash ^= data[i] + data[i+1] * 3 + data[i+2] * 7; hash = Math.imul(hash, 16777619); }
+      n++;
+    }
+    r /= n; g /= n; b /= n; lum /= n; sat /= n;
+    var name = $("photo-name").value.trim();
+    for (var j = 0; j < name.length; j++){ hash ^= name.charCodeAt(j); hash = Math.imul(hash, 16777619); }
+    var rng = mulberry32(hash >>> 0);
+    var bright = lum / 255, warmth = (r - b) / 255;
+
+    var beauty = clamp(76 + bright * 10 + sat * 6 + rng() * 11, 71, 99);
+    var stats = [
+      ["Beauty glow", beauty, "#ff4d8d"],
+      ["Aura strength", clamp(62 + sat * 34 + rng() * 16, 55, 99), "#9b59ff"],
+      ["Smile energy", clamp(64 + bright * 18 + rng() * 16, 58, 99), "#ffc531"],
+      ["Confidence vibe", clamp(60 + Math.abs(warmth) * 60 + rng() * 20, 55, 99), "#4d7cff"],
+      ["Main-character energy", clamp(58 + rng() * 38, 52, 99), "#ff7a45"],
+      ["Luck today", clamp(38 + rng() * 60, 35, 99), "#b8e62e"]
+    ];
+    var band = beauty >= 92 ? ["Certified head-turner","Statistically impossible levels of glow. Mirrors file complaints, strangers write poems, and your group chat quietly has a fan club."]
+      : beauty >= 84 ? ["Dangerously good-looking","You cause minor delays just by existing near roads. The camera loves you — and honestly, same."]
+      : beauty >= 76 ? ["Quietly stunning","You don't chase attention, it finds you — usually while you're buying bread. Effortless is your whole brand."]
+      : ["Undercover beauty","A slow-burn masterpiece. The world hasn't caught on yet, which makes you more interesting than everyone above you."];
+
+    var best = PALETTE[0], bestD = Infinity;
+    PALETTE.forEach(function(p){
+      var d = (p[0]-r)*(p[0]-r) + (p[1]-g)*(p[1]-g) + (p[2]-b)*(p[2]-b);
+      if (d < bestD){ bestD = d; best = p; }
+    });
+    var prediction = PREDICTIONS[Math.floor(rng() * PREDICTIONS.length)];
+
+    return {
+      name: name, beauty: beauty, title: band[0], text: band[1], stats: stats,
+      aura: AURAS[Math.floor(rng() * AURAS.length)],
+      prediction: prediction,
+      luckyColor: best[3], luckyHex: "rgb(" + best[0] + "," + best[1] + "," + best[2] + ")",
+      luckyNumber: 1 + Math.floor(rng() * 99),
+      powerDay: DAYS[Math.floor(rng() * DAYS.length)],
+      luck: stats[5][1]
+    };
+  }
+
+  analyzeBtn.addEventListener("click", function(){
+    if (!photoState.img) return;
+    analyzeBtn.disabled = true;
+    dropzone.classList.add("scanning");
+    var steps = ["Reading your glow…","Measuring smile energy…","Checking your aura…","Consulting today's luck…","Writing your preview…"];
+    var i = 0;
+    scanStatus.textContent = steps[0];
+    var timer = setInterval(function(){
+      i++;
+      if (i < steps.length) scanStatus.textContent = steps[i];
+    }, 620);
+    setTimeout(function(){
+      clearInterval(timer);
+      dropzone.classList.remove("scanning");
+      analyzeBtn.disabled = false;
+      scanStatus.textContent = "Your free preview is ready.";
+      showPhotoReport(analyzePhoto());
+    }, 620 * steps.length);
+  });
+
+  function showPhotoReport(res){
+    photoState.result = res;
+    lastContextSource = "photo";
+    refreshUnlockUI(false);
+    $("report-photo").src = photoState.url;
+    $("photo-verdict").textContent = (res.name ? res.name + ", you're a " : "You're a ") + res.title.toLowerCase() + ".";
+    $("photo-verdict-text").textContent = res.text + " Aura detected: " + res.aura.toLowerCase() + ".";
+
+    $("photo-stats").innerHTML = res.stats.map(function(s){
+      return '<div class="stat-bar"><div class="row"><span>' + s[0] + '</span><span>' + s[1] + '%</span></div>' +
+        '<div class="track"><div class="fill" data-w="' + s[1] + '" style="background:' + s[2] + '"></div></div></div>';
+    }).join("");
+
+    $("photo-fortunes").innerHTML =
+      '<div class="fortune"><div class="fl">Today\'s prediction</div><div class="fv">' + res.prediction[0] + '</div><p>' + res.prediction[1] + '</p></div>' +
+      '<div class="fortune"><div class="fl">Your lucky color</div><div class="fv"><span class="swatch" style="background:' + res.luckyHex + '"></span>' + res.luckyColor + '</div><p>Wear it, post with it, or just keep it close today. Your aura approves.</p></div>' +
+      '<div class="fortune"><div class="fl">Lucky number &amp; power day</div><div class="fv">' + res.luckyNumber + ' · ' + res.powerDay + '</div><p>Your luck today is running at ' + res.luck + '%. ' + res.powerDay + ' is when your energy peaks this week.</p></div>';
+
+    photoReport.classList.add("show");
+    maybeRenderPayPalButtons("photo");
+
+    var ring = $("photo-ring"), C = 2 * Math.PI * 88;
+    ring.style.strokeDasharray = C;
+    ring.style.strokeDashoffset = C;
+    var scoreEl = $("photo-score"), start = null;
+    function tick(ts){
+      if (!start) start = ts;
+      var p = Math.min(1, (ts - start) / 900);
+      scoreEl.textContent = Math.round(res.beauty * p) + "%";
+      ring.style.strokeDashoffset = C * (1 - (res.beauty / 100) * p);
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+    requestAnimationFrame(function(){
+      Array.prototype.forEach.call(document.querySelectorAll("#photo-stats .fill"), function(f){
+        f.style.width = f.getAttribute("data-w") + "%";
+      });
+    });
+    photoReport.scrollIntoView({behavior:"smooth", block:"start"});
+  }
+
+  function photoShareText(){
+    var r = photoState.result;
+    return "My GlowScore is " + r.beauty + "% — officially a " + r.title.toLowerCase() +
+      ", with " + r.luck + "% luck today. Think you can beat me? Upload your selfie to GlowScore AI!";
+  }
+
+  $("photo-copy-btn").addEventListener("click", function(){
+    if (!photoState.result) return;
+    var text = photoShareText();
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast("Result copied — paste it anywhere."); },
+        function(){ toast(text); });
+    } else { toast(text); }
+  });
+
+  $("photo-download-btn").addEventListener("click", function(){
+    var r = photoState.result; if (!r || !photoState.img) return;
+    var c = document.createElement("canvas"); c.width = 1080; c.height = 1350;
+    var x = c.getContext("2d");
+    x.fillStyle = "#e9e2ff"; x.fillRect(0,0,1080,1350);
+    x.fillStyle = "#ff4d8d"; x.beginPath(); x.arc(110,130,190,0,7); x.fill();
+    x.fillStyle = "#4d7cff"; x.beginPath(); x.arc(990,1220,230,0,7); x.fill();
+    x.fillStyle = "#ffffff"; roundRect(x,80,70,920,1210,48); x.fill();
+    x.lineWidth = 6; x.strokeStyle = "#21103d"; roundRect(x,80,70,920,1210,48); x.stroke();
+    // Photo, cover-cropped into a rounded frame
+    x.save(); roundRect(x,240,130,600,560,36); x.clip();
+    var img = photoState.img;
+    var s = Math.max(600 / img.naturalWidth, 560 / img.naturalHeight);
+    var w = img.naturalWidth * s, h = img.naturalHeight * s;
+    x.drawImage(img, 240 + (600 - w) / 2, 130 + (560 - h) / 2, w, h);
+    x.restore();
+    x.lineWidth = 6; x.strokeStyle = "#21103d"; roundRect(x,240,130,600,560,36); x.stroke();
+    x.textAlign = "center"; x.fillStyle = "#21103d";
+    x.font = "800 44px Outfit, sans-serif";
+    x.fillText("GlowScore AI", 540, 780);
+    x.fillStyle = "#ff4d8d"; x.font = "800 190px Outfit, sans-serif";
+    x.fillText(r.beauty + "%", 540, 960);
+    x.fillStyle = "#21103d"; x.font = "800 54px Outfit, sans-serif";
+    wrapText(x, (r.name ? r.name + ": " : "") + r.title, 540, 1040, 800, 64);
+    x.font = "600 36px Outfit, sans-serif"; x.fillStyle = "#5d4a7a";
+    wrapText(x, "Luck today " + r.luck + "% · Think you can beat me?", 540, 1170, 800, 46);
+    var a = document.createElement("a");
+    a.download = "glowscore-photo-" + r.beauty + ".png";
+    a.href = c.toDataURL("image/png");
+    a.click();
+    toast("Result card downloaded.");
+  });
+
+  $("photo-retake-btn").addEventListener("click", function(){
+    photoInput.click();
+  });
+
+
+  /* ============================================================
+     Paid full report — PayPal JavaScript SDK checkout.
+     The report is generated and revealed ONLY after
+     actions.order.capture() returns a COMPLETED capture for
+     exactly $3.00 USD. Cancelled, failed, or mismatched
+     payments keep it locked. The unlock (with the PayPal
+     order ID) is remembered in this browser via localStorage
+     so a returning buyer keeps access on this device.
+     ============================================================ */
+  var UNLOCK_KEY = "glowscore_full_report_unlock_v1";
+  var currentFullReport = null; // {sections, certificate, text} once unlocked
+
+  function payPalConfigured(){
+    return typeof PAYPAL_CLIENT_ID === "string" &&
+      PAYPAL_CLIENT_ID !== "YOUR_PAYPAL_CLIENT_ID_HERE" &&
+      /^[A-Za-z0-9_-]{20,}$/.test(PAYPAL_CLIENT_ID.trim());
+  }
+
+  function readUnlock(){
+    try {
+      var raw = window.localStorage.getItem(UNLOCK_KEY);
+      if (!raw) return null;
+      var data = JSON.parse(raw);
+      if (data && data.orderId && data.amount === FULL_REPORT_PRICE &&
+          data.currency === FULL_REPORT_CURRENCY) return data;
+    } catch (e) { /* storage unavailable: treat as locked */ }
+    return null;
+  }
+
+  function saveUnlock(data){
+    try { window.localStorage.setItem(UNLOCK_KEY, JSON.stringify(data)); } catch (e) {}
+  }
+
+  function setPayStatus(source, message, isError){
+    ["photo", "quiz"].forEach(function(src){
+      if (source && src !== source) return;
+      var el = $("pay-status-" + src);
+      if (!el) return;
+      el.textContent = message || "";
+      el.classList.toggle("error", !!isError);
+    });
+  }
+
+  function escapeHtml(text){
+    return String(text).replace(/[&<>"']/g, function(ch){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
+    });
+  }
+
+  /* Normalize whichever free preview the visitor just got. */
+  function currentPreviewContext(){
+    if (lastContextSource === "photo" && photoState.result){
+      var r = photoState.result;
+      return {
+        source: "photo", name: r.name, score: r.beauty, title: r.title,
+        label: "AI photo reading",
+        stats: r.stats.map(function(st){ return [st[0], st[1]]; }),
+        aura: r.aura, luckyColor: r.luckyColor, luckyNumber: r.luckyNumber,
+        powerDay: r.powerDay, luck: r.luck
+      };
+    }
+    if (lastResult){
+      var q = lastResult, offsets = [4, -6, 9];
+      return {
+        source: "quiz", name: q.name, score: q.score, title: q.title,
+        label: q.test.title,
+        stats: q.test.stats.map(function(label, i){
+          return [label, Math.max(3, Math.min(99, q.score + offsets[i]))];
+        }),
+        aura: null, luckyColor: null,
+        luckyNumber: 1 + (q.score * 7) % 99, powerDay: DAYS[q.score % DAYS.length],
+        luck: q.score
+      };
+    }
+    return null;
+  }
+
+  function generateFullReport(ctx){
+    var seedText = (ctx.name || "") + "|" + ctx.score + "|" + ctx.title + "|" +
+      ctx.stats.map(function(st){ return st[0] + ":" + st[1]; }).join(",");
+    var hash = 2166136261;
+    for (var i = 0; i < seedText.length; i++){
+      hash ^= seedText.charCodeAt(i); hash = Math.imul(hash, 16777619);
+    }
+    var rng = mulberry32(hash >>> 0);
+    function pick(list){ return list[Math.floor(rng() * list.length)]; }
+
+    var sorted = ctx.stats.slice().sort(function(a, b){ return b[1] - a[1]; });
+    var strongest = sorted[0], weakest = sorted[sorted.length - 1];
+    var who = ctx.name ? ctx.name : "You";
+    var possessive = ctx.name ? ctx.name + "'s" : "Your";
+
+    var personalityTraits = [
+      "You walk into rooms like the lighting was arranged for you, then disarm everyone by actually listening.",
+      "Half main character, half secret weapon: people underestimate your calm right up until you deliver.",
+      "Your energy reads warm from a distance and electric up close — a rare and slightly unfair combination.",
+      "You collect people's trust the way others collect followers: quietly, and then all at once."
+    ];
+    var loveLines = [
+      "Someone already in your orbit is paying closer attention than they admit. A small, confident move from you changes everything.",
+      "Your next spark starts with laughter, not fireworks. Say yes to the low-key plan — that's where the story is.",
+      "You attract people who like a challenge and a soft landing. Let someone earn the second one.",
+      "An old conversation deserves one honest reply. Whatever happens next, it frees up space for something better."
+    ];
+    var moneyLines = [
+      "A modest side win is hiding in something you already know how to do. Price it, post it, stop giving it away free.",
+      "Your money luck improves the moment you automate the boring part. Set up the system, then let it work.",
+      "An unexpected refund, discount, or repaid favor is circling. Check the messages you've been ignoring.",
+      "Say no to one shiny distraction this month and the thing you actually want gets noticeably closer."
+    ];
+    var superpowers = [
+      ["Instant mood repair", "You can turn an awkward room warm in under a minute. People remember how you made the air feel."],
+      ["Unbothered aura", "Drama slides off you. While everyone else is spiraling, you're already three calm steps ahead."],
+      ["Magnetic first impressions", "Strangers decide they like you before you've finished your first sentence. Use it kindly."],
+      ["Comeback energy", "Every setback in your story so far has quietly upgraded you. This pattern is not finished."]
+    ];
+    var weekThemes = [
+      "Say yes to the invitation you'd normally overthink.",
+      "Post the thing. Send the message. Ship the draft.",
+      "Protect one evening fiercely — rest is where your glow reloads.",
+      "Ask for what you want directly. The answer is better than you expect.",
+      "Revisit an old idea with new eyes; it aged well.",
+      "Let someone help you. Receiving is also a power move."
+    ];
+    var weeks = [1, 2, 3, 4].map(function(n){
+      return "Week " + n + ": " + pick(weekThemes) +
+        " Your energy peaks on " + pick(DAYS) + " — schedule the bold thing then.";
+    });
+    var power = pick(superpowers);
+
+    var sections = [
+      { heading: "Personality deep-dive", body: [
+        pick(personalityTraits),
+        possessive + " strongest signal is " + strongest[0].toLowerCase() + " at " + strongest[1] +
+          "% — that's the first thing people feel around you. Your quieter side is " +
+          weakest[0].toLowerCase() + " (" + weakest[1] + "%), which is exactly why people keep discovering new layers."
+      ]},
+      { heading: "Love prediction", body: [
+        pick(loveLines),
+        "Your romantic luck is running at " + clamp(ctx.luck + Math.floor(rng() * 21) - 8, 35, 99) +
+          "% this month, with " + ctx.powerDay + " as your most magnetic day." +
+          (ctx.luckyColor ? " Wearing " + ctx.luckyColor.toLowerCase() + " doesn't hurt either." : "")
+      ]},
+      { heading: "Money prediction", body: [
+        pick(moneyLines),
+        "Your lucky number is " + ctx.luckyNumber + ". Not financial advice — just a nudge to notice the opportunity when it waves."
+      ]},
+      { heading: "Your 30-day forecast", body: [], bullets: weeks },
+      { heading: "Secret superpower: " + power[0], body: [power[1]] }
+    ];
+
+    var certificate = {
+      name: ctx.name || "Certified Glow Getter",
+      score: ctx.score, title: ctx.title, label: ctx.label
+    };
+
+    var lines = ["GlowScore AI — Full Report", ctx.label,
+      (ctx.name ? ctx.name + ": " : "") + ctx.score + "% — " + ctx.title, ""];
+    sections.forEach(function(sec){
+      lines.push(sec.heading.toUpperCase());
+      sec.body.forEach(function(par){ lines.push(par); });
+      (sec.bullets || []).forEach(function(b){ lines.push("- " + b); });
+      lines.push("");
+    });
+    lines.push("CERTIFICATE");
+    lines.push(certificate.name + " is officially a " + certificate.title.toLowerCase() +
+      " with a GlowScore of " + certificate.score + "%.");
+    lines.push("");
+    lines.push("For entertainment only — a playful reading, not a real measurement of you.");
+
+    return { sections: sections, certificate: certificate, text: lines.join("\n") };
+  }
+
+  function renderFullReport(report, orderId){
+    currentFullReport = report;
+    var body = $("full-report-body");
+    if (!report){
+      body.innerHTML = "<p class=\"verdict-text\">Your full report is unlocked. " +
+        "Upload a photo or finish a test above and your personalized report will appear here.</p>";
+    } else {
+      var html = '<div class="full-grid">';
+      report.sections.forEach(function(sec){
+        html += '<article class="full-card"><h3>' + escapeHtml(sec.heading) + "</h3>";
+        sec.body.forEach(function(par){ html += "<p>" + escapeHtml(par) + "</p>"; });
+        if (sec.bullets && sec.bullets.length){
+          html += "<ul>" + sec.bullets.map(function(b){
+            return "<li>" + escapeHtml(b) + "</li>";
+          }).join("") + "</ul>";
+        }
+        html += "</article>";
+      });
+      html += "</div>";
+      html += '<div class="certificate"><div class="cert-score">' + report.certificate.score +
+        '%</div><h3>' + escapeHtml(report.certificate.name) + "</h3><p>officially a " +
+        escapeHtml(report.certificate.title.toLowerCase()) + " · " +
+        escapeHtml(report.certificate.label) + "</p></div>";
+      body.innerHTML = html;
+    }
+    $("full-report-meta").textContent = orderId ? "Unlocked · PayPal order " + orderId : "";
+    $("full-report").classList.add("show");
+  }
+
+  /* Reflect locked/unlocked state in both paywalls. When unlocked and a
+     fresh preview exists, (re)generate the personalized report from it. */
+  function refreshUnlockUI(scroll){
+    var unlock = readUnlock();
+    var unlocked = !!unlock;
+    ["photo", "quiz"].forEach(function(src){
+      var viewBtn = $("view-full-" + src);
+      var offBox = $("checkout-off-" + src);
+      var payBox = $("paypal-" + src);
+      if (viewBtn) viewBtn.hidden = !unlocked;
+      if (offBox) offBox.hidden = unlocked || payPalConfigured();
+      if (payBox) payBox.style.display = unlocked ? "none" : "";
+    });
+    if (!unlocked) return;
+    var ctx = currentPreviewContext();
+    if (ctx){
+      var report = generateFullReport(ctx);
+      unlock.report = report;
+      saveUnlock(unlock);
+      renderFullReport(report, unlock.orderId);
+    } else if (unlock.report) {
+      renderFullReport(unlock.report, unlock.orderId);
+    } else {
+      renderFullReport(null, unlock.orderId);
+    }
+    if (scroll) $("full-report").scrollIntoView({behavior:"smooth", block:"start"});
+  }
+
+  function handleCompletedCapture(details, source){
+    var unit = details && details.purchase_units && details.purchase_units[0];
+    var capture = unit && unit.payments && unit.payments.captures && unit.payments.captures[0];
+    var amount = capture && capture.amount;
+    var amountOk = amount && amount.currency_code === FULL_REPORT_CURRENCY &&
+      Number(amount.value).toFixed(2) === FULL_REPORT_PRICE;
+    if (!details || details.status !== "COMPLETED" || !capture ||
+        capture.status !== "COMPLETED" || !amountOk || !details.id){
+      setPayStatus(source,
+        "PayPal didn't confirm a completed $3.00 payment, so your report stays locked. " +
+        "If you were charged, keep your PayPal receipt and open a case in PayPal's Resolution Center with the order ID.", true);
+      return;
+    }
+    saveUnlock({
+      orderId: details.id, amount: FULL_REPORT_PRICE, currency: FULL_REPORT_CURRENCY,
+      captureId: capture.id || null, unlockedAt: new Date().toISOString(), report: null
+    });
+    setPayStatus(null, "Payment confirmed — your full report is unlocked below.", false);
+    refreshUnlockUI(true);
+    toast("Payment confirmed. Your full report is unlocked.");
+  }
+
+  var payPalRendered = {};
+  /* PayPal buttons must render while their paywall is visible, so this
+     is called when a preview/result appears and again once the SDK loads. */
+  function maybeRenderPayPalButtons(source){
+    if (payPalRendered[source] || readUnlock() || !payPalConfigured()) return;
+    var container = $("paypal-" + source);
+    if (!container || !window.paypal || !window.paypal.Buttons) return;
+    if (!container.getClientRects().length) return; // paywall not visible yet
+    payPalRendered[source] = true;
+    window.paypal.Buttons({
+      style: { layout: "vertical", shape: "rect", label: "paypal" },
+      createOrder: function(data, actions){
+        setPayStatus(source, "", false);
+        return actions.order.create({
+          intent: "CAPTURE",
+          purchase_units: [{
+            description: "GlowScore AI full report",
+            amount: { currency_code: FULL_REPORT_CURRENCY, value: FULL_REPORT_PRICE }
+          }]
+        });
+      },
+      onApprove: function(data, actions){
+        setPayStatus(source, "Confirming your payment with PayPal…", false);
+        return actions.order.capture().then(function(details){
+          handleCompletedCapture(details, source);
+        }).catch(function(){
+          setPayStatus(source,
+            "Your payment couldn't be completed, so the report stays locked. Please try again.", true);
+        });
+      },
+      onCancel: function(){
+        setPayStatus(source, "Payment cancelled — no charge, and your report stays locked.", false);
+      },
+      onError: function(){
+        setPayStatus(source,
+          "Something went wrong with PayPal checkout, so the report stays locked. Please try again.", true);
+      }
+    }).render(container);
+  }
+
+  function initPayPalCheckout(){
+    refreshUnlockUI(false);
+    if (readUnlock()) return; // already unlocked on this browser
+    if (!payPalConfigured()) return; // honest "checkout off" copy is already shown
+    var script = document.createElement("script");
+    script.src = "https://www.paypal.com/sdk/js?client-id=" +
+      encodeURIComponent(PAYPAL_CLIENT_ID.trim()) +
+      "&currency=" + FULL_REPORT_CURRENCY + "&intent=capture";
+    script.onload = function(){
+      maybeRenderPayPalButtons("photo");
+      maybeRenderPayPalButtons("quiz");
+    };
+    script.onerror = function(){
+      setPayStatus(null, "PayPal checkout couldn't load, so the report stays locked. Check your connection and reload.", true);
+    };
+    document.head.appendChild(script);
+  }
+
+  ["photo", "quiz"].forEach(function(src){
+    var btn = $("view-full-" + src);
+    if (btn) btn.addEventListener("click", function(){ refreshUnlockUI(true); });
+  });
+
+  $("full-copy-btn").addEventListener("click", function(){
+    if (!currentFullReport){ toast("Finish a free preview first — your report will appear here."); return; }
+    var text = currentFullReport.text;
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast("Full report copied."); },
+        function(){ toast("Copy didn't work here — use Download instead."); });
+    } else { toast("Copy isn't available here — use Download instead."); }
+  });
+
+  $("full-download-btn").addEventListener("click", function(){
+    if (!currentFullReport){ toast("Finish a free preview first — your report will appear here."); return; }
+    var blob = new Blob([currentFullReport.text], {type: "text/plain;charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.download = "glowscore-full-report.txt";
+    a.href = url;
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    toast("Full report downloaded.");
+  });
+
+  initPayPalCheckout();
+
+  renderQuestion();
+})();
+</script>
+</body>
+</html>
