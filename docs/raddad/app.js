@@ -22,7 +22,7 @@
     });
   });
 
-  /* ---------- نموذج الطلب -> رسالة واتساب جاهزة ---------- */
+  /* ---------- نموذج الطلب -> رسالة إنستغرام جاهزة (بدون نشر رقم هاتف) ---------- */
   var orderForm = document.getElementById("orderForm");
   var formError = document.getElementById("formError");
   if (orderForm) {
@@ -39,11 +39,7 @@
         formError.textContent = "فضلاً عبّي الحقول المطلوبة: اسم المتجر، اسمك، ورقم واتساب المتجر.";
         return;
       }
-      var seller = String(cfg.sellerWhatsApp || "").replace(/\D/g, "");
-      if (!seller || /^0+$/.test(seller)) {
-        formError.textContent = "رقم واتساب البائع غير مضبوط بعد في ملف config.js — ضع رقمك هناك أولاً.";
-        return;
-      }
+      var ig = String(cfg.sellerInstagram || "sh7ali7777").replace(/^@/, "");
       var priceLine = "";
       if (plan === "الأساسي" && cfg.prices) priceLine = " (" + cfg.prices.basic + "$/شهر)";
       if (plan === "الاحترافي" && cfg.prices) priceLine = " (" + cfg.prices.pro + "$/شهر)";
@@ -56,7 +52,21 @@
         "• نوع المتجر: " + type + "\n" +
         "• الخطة: " + plan + priceLine + "\n" +
         "بانتظار التفاصيل وموعد الإعداد، شكراً.";
-      window.open("https://wa.me/" + seller + "?text=" + encodeURIComponent(msg), "_blank");
+      function openInstagram() {
+        window.open("https://ig.me/m/" + ig, "_blank");
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg).then(function () {
+          formError.textContent = "تم نسخ طلبك ✅ الصقه برسالة إنستغرام اللي رح تفتح هلأ.";
+          openInstagram();
+        }, function () {
+          formError.textContent = "انسخ هالطلب وابعتو إنستغرام: " + msg;
+          openInstagram();
+        });
+      } else {
+        formError.textContent = "انسخ هالطلب وابعتو إنستغرام: " + msg;
+        openInstagram();
+      }
     });
   }
 
