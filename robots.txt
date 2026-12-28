@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://axaohub.com/sitemap.xml

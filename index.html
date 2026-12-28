@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>AxaoHub Audit — فحص حسابات سوشل ميديا</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f5f7; --surface:#ffffff; --surface2:#eef0f4; --ink:#10131a; --muted:#5b6272;
+  --line:#dde1ea; --accent:#6c3df5; --accent-ink:#ffffff; --accent-soft:#efe9ff;
+  --good:#0e9f6e; --good-soft:#e2f6ee; --warn:#d97706; --warn-soft:#fdf0dd;
+  --bad:#e02424; --bad-soft:#fde8e8; --tiktok:#10131a; --insta:#d62976; --fb:#1877f2;
+  --shadow:0 10px 30px rgba(16,19,26,.08); --radius:18px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0c0e13;--surface:#151922;--surface2:#1c212e;--ink:#f2f4f9;--muted:#a3abbd;
+  --line:#262d3d;--accent:#8b5cf6;--accent-soft:#241a45;--good-soft:#0d2b21;--warn-soft:#33230c;
+  --bad-soft:#351416;--shadow:0 10px 30px rgba(0,0,0,.35)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Tajawal","Cairo",system-ui,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));line-height:1.65}
+h1,h2,h3{font-family:"Cairo",sans-serif;line-height:1.3;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:40px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px 70px}
+
+/* hero */
+.hero{padding:44px 0 26px;text-align:center}
+.logo{display:inline-flex;align-items:center;gap:10px;font-family:"Cairo";font-weight:900;font-size:22px}
+.logo .mark{width:40px;height:40px;border-radius:12px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:20px}
+.logo small{color:var(--accent);font-weight:800}
+.hero h1{font-size:clamp(28px,5.4vw,46px);font-weight:900;margin:18px auto 10px;max-width:760px}
+.hero h1 .hl{color:var(--accent)}
+.hero p{color:var(--muted);font-size:clamp(15px,2.4vw,18px);max-width:640px;margin:0 auto}
+.platforms{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.pchip{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);
+  border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px;box-shadow:var(--shadow)}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot.t{background:var(--tiktok);outline:2px solid var(--line)} .dot.i{background:var(--insta)} .dot.f{background:var(--fb)}
+
+/* cards & form */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px}
+.step-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.step-num{width:34px;height:34px;flex:none;border-radius:50%;background:var(--accent);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-family:"Cairo";direction:ltr;line-height:1}
+.step-head h2{font-size:19px;font-weight:800}
+.step-head span{color:var(--muted);font-size:13px;display:block}
+.grid{display:grid;gap:18px}
+@media(min-width:900px){.grid.cols2{grid-template-columns:1fr 1fr}}
+label.f{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+label.f small{color:var(--muted);font-weight:500}
+input[type=text],input[type=url],input[type=number],select{width:100%;min-height:48px;border:1.5px solid var(--line);
+  border-radius:12px;background:var(--bg);padding:10px 14px;font-size:16px;outline:none}
+input:focus,select:focus{border-color:var(--accent)}
+.url-row{display:flex;gap:10px;flex-wrap:wrap}
+.url-row input{flex:1;min-width:220px;direction:ltr;text-align:left}
+.btn{background:var(--accent);color:var(--accent-ink);border:none;border-radius:12px;padding:12px 26px;
+  font-weight:800;font-family:"Cairo";font-size:16px}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
+.btn.big{width:100%;padding:16px;font-size:18px;border-radius:14px}
+.detected{margin-top:14px;border-radius:12px;padding:12px 16px;font-size:14.5px;display:none}
+.detected.ok{display:block;background:var(--good-soft);border:1px solid var(--good)}
+.detected.err{display:block;background:var(--bad-soft);border:1px solid var(--bad)}
+.detected a{color:var(--accent);font-weight:800}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.hint{color:var(--muted);font-size:13px;margin-top:8px}
+
+/* yes/no toggles */
+.q{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px dashed var(--line)}
+.q:last-child{border-bottom:none}
+.q p{margin:0;font-weight:600;font-size:15px}
+.q p small{display:block;color:var(--muted);font-weight:500;font-size:12.5px}
+.yn{display:flex;flex:none;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:3px}
+.yn button{border:none;background:transparent;border-radius:999px;padding:6px 18px;font-weight:800;font-size:14px;color:var(--muted);min-height:36px}
+.yn button.on-y{background:var(--good);color:#fff}
+.yn button.on-n{background:var(--bad);color:#fff}
+
+/* report */
+#report{display:none;margin-top:26px}
+#report.show{display:block}
+.rep-head{display:grid;gap:20px;align-items:center}
+@media(min-width:820px){.rep-head{grid-template-columns:190px 1fr}}
+.ring-wrap{text-align:center}
+.ring{width:170px;height:170px;margin:0 auto;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring .val{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .val b{font-family:"Cairo";font-size:42px;font-weight:900;line-height:1}
+.ring .val span{color:var(--muted);font-size:13px}
+.verdict{font-size:17px}
+.verdict h2{font-size:24px;font-weight:900;margin-bottom:6px}
+.verdict p{color:var(--muted);margin:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:18px}
+.kpi{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.kpi b{font-family:"Cairo";font-size:22px;display:block}
+.kpi span{color:var(--muted);font-size:12.5px;font-weight:700}
+.bars{margin-top:6px}
+.bar-row{display:grid;grid-template-columns:130px 1fr 44px;gap:12px;align-items:center;padding:8px 0;font-weight:700;font-size:14.5px}
+.bar{height:12px;background:var(--surface2);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:var(--accent);transition:width .8s ease}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none} html{scroll-behavior:auto}}
+.sec{margin-top:22px}
+.sec>h2{font-size:21px;font-weight:900;margin-bottom:4px}
+.sec>.sub{color:var(--muted);margin:0 0 14px;font-size:14.5px}
+.issue{display:flex;gap:14px;padding:15px 0;border-bottom:1px solid var(--line)}
+.issue:last-child{border-bottom:none}
+.sev{flex:none;height:fit-content;font-size:12px;font-weight:900;border-radius:999px;padding:3px 12px;margin-top:3px}
+.sev.high{background:var(--bad-soft);color:var(--bad)}
+.sev.med{background:var(--warn-soft);color:var(--warn)}
+.sev.low{background:var(--accent-soft);color:var(--accent)}
+.issue h3{font-size:16.5px;font-weight:800}
+.issue p{margin:3px 0 0;color:var(--muted);font-size:14.5px}
+.issue p b{color:var(--ink)}
+ul.tips{margin:0;padding:0;list-style:none}
+ul.tips li{padding:11px 0;border-bottom:1px dashed var(--line);font-size:15px;display:flex;gap:10px}
+ul.tips li:last-child{border-bottom:none}
+ul.tips li::before{content:"✓";color:var(--good);font-weight:900;flex:none}
+.plan{display:grid;gap:12px}
+@media(min-width:760px){.plan{grid-template-columns:1fr 1fr}}
+.day{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:15px 17px}
+.day b{font-family:"Cairo";color:var(--accent)}
+.day p{margin:4px 0 0;font-size:14.5px;color:var(--muted)}
+.bio-box{background:var(--accent-soft);border:1px dashed var(--accent);border-radius:14px;padding:16px 18px;white-space:pre-line;font-weight:600}
+.hooks{counter-reset:hk;margin:0;padding:0;list-style:none}
+.hooks li{counter-increment:hk;padding:10px 0;border-bottom:1px dashed var(--line);display:flex;gap:12px;font-size:15px}
+.hooks li:last-child{border-bottom:none}
+.hooks li::before{content:counter(hk);flex:none;width:26px;height:26px;border-radius:8px;background:var(--accent);
+  color:#fff;font-weight:900;display:grid;place-items:center;font-size:13px;margin-top:2px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.actions .btn{flex:1;min-width:160px}
+.note{margin-top:16px;color:var(--muted);font-size:13px;text-align:center}
+footer{text-align:center;color:var(--muted);font-size:13.5px;margin-top:44px}
+
+.price-strip{margin-top:22px;background:var(--surface);border:2px solid var(--accent);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;text-align:right}
+.price-big{font-family:"Cairo";font-weight:900;font-size:44px;color:var(--accent);line-height:1;direction:ltr}
+.price-strip ul{margin:0;padding:0;list-style:none;color:var(--muted);font-size:14.5px;flex:1;min-width:240px}
+.price-strip li::before{content:"✓ ";color:var(--good);font-weight:900}
+.idea{border:1px solid var(--line);border-radius:14px;padding:15px 17px;margin-bottom:12px;background:var(--surface)}
+.idea h3{font-size:16px;font-weight:800}
+.idea .hook{color:var(--accent);font-weight:800;margin:6px 0 2px}
+.idea p{margin:2px 0;color:var(--muted);font-size:14.5px;white-space:pre-line}
+.idea .tag{display:inline-block;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:900;border-radius:999px;padding:2px 10px}
+@media print{.hero .platforms,.actions,#formCard,footer{display:none} body{background:#fff} .card{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="logo"><span class="mark">A</span> AxaoHub <small>Audit</small></div>
+    <h1>ليش ما في مشاهدات؟<br>افحص حسابك واعرف <span class="hl">الأخطاء والحل</span></h1>
+    <p>الصق رابط قناتك أو حسابك، جاوب عن كم سؤال سريع، وبيطلع لك ملف فحص كامل: النتيجة، الأخطاء، أسباب ضعف المشاهدات، نصائح عملية، وخطة تحسين ١٤ يوم.</p>
+    <p style="font-size:13.5px;margin-top:10px">ملاحظة: المنصات ما بتسمح بجلب أرقام حسابك من الرابط وحده بدون ربط رسمي، فبهالنسخة الأولى بتدخل أرقامك الأساسية بنفسك عشان التقرير يكون دقيقًا مو تخمينًا.</p>
+    <div class="platforms">
+      <span class="pchip"><span class="dot t"></span> تيك توك TikTok</span>
+      <span class="pchip"><span class="dot i"></span> إنستغرام Instagram</span>
+      <span class="pchip"><span class="dot f"></span> فيسبوك Facebook</span>
+    </div>
+    <div class="price-strip">
+      <div><div class="price-big">$19</div><div style="color:var(--muted);font-weight:700;font-size:13px">الملف الكامل — لملف واحد</div></div>
+      <ul>
+        <li>كل أخطاء الحساب + ليش ما بيظهر بالإكسبلور / صفحة «لك»</li>
+        <li>إحصائيات كاملة: الفيديوهات، اللايكات، وليش اللايكات ضعيفة</li>
+        <li>نصائح الشهرة والنمو + خطة ١٤ يوم</li>
+        <li>٣٠ فكرة فيديو حسب محتواك، كل وحدة بهوك قوي وسكربت جاهز</li>
+        <li>باللغة اللي بتختارها أنت</li>
+      </ul>
+      <a href="#order" class="btn" style="text-decoration:none;display:inline-flex;align-items:center">اطلب الملف الكامل</a>
+    </div>
+  </header>
+
+  <main class="grid" id="formCard">
+    <!-- step 1 -->
+    <section class="card">
+      <div class="step-head"><span class="step-num">1</span>
+        <div><h2>رابط الحساب</h2><span>منتعرف على المنصة واسم المستخدم تلقائيًا من الرابط</span></div>
+      </div>
+      <label class="f" for="url">رابط القناة / الحساب</label>
+      <div class="url-row">
+        <input type="url" id="url" placeholder="https://www.tiktok.com/@username" autocomplete="off" inputmode="url">
+        <button class="btn ghost" id="demoBtn" type="button">جرّب مثالًا</button>
+      </div>
+      <div class="detected" id="detected" role="status"></div>
+      <p class="hint">يدعم روابط تيك توك وإنستغرام وفيسبوك فقط. فيك تلصق الرابط كامل أو تكتب اسم المستخدم مع اختيار المنصة من الأسفل.</p>
+      <div class="fields" style="margin-top:14px">
+        <div>
+          <label class="f" for="platform">المنصة</label>
+          <select id="platform">
+            <option value="tiktok">تيك توك</option>
+            <option value="instagram">إنستغرام</option>
+            <option value="facebook">فيسبوك</option>
+          </select>
+        </div>
+        <div>
+          <label class="f" for="niche">مجال المحتوى</label>
+          <select id="niche">
+            <option value="تعليمي ومعلومات">تعليمي ومعلومات</option>
+            <option value="كوميديا وترفيه">كوميديا وترفيه</option>
+            <option value="طبخ ووصفات">طبخ ووصفات</option>
+            <option value="رياضة ولياقة">رياضة ولياقة</option>
+            <option value="تقنية وهواتف">تقنية وهواتف</option>
+            <option value="منتجات وتجارة">منتجات وتجارة</option>
+            <option value="جمال وعناية">جمال وعناية</option>
+            <option value="سفر وأماكن">سفر وأماكن</option>
+            <option value="ألعاب">ألعاب</option>
+            <option value="محتوى عام">محتوى عام / متنوع</option>
+          </select>
+        </div>
+        <div>
+          <label class="f" for="goal">هدفك الأساسي</label>
+          <select id="goal">
+            <option value="views">مشاهدات وانتشار</option>
+            <option value="followers">زيادة متابعين</option>
+            <option value="sales">بيع منتجات / خدمات</option>
+            <option value="brand">بناء اسم شخصي</option>
+          </select>
+        </div>
+        <div>
+          <label class="f" for="lang">لغة الملف الكامل ($19)</label>
+          <select id="lang">
+            <option value="ar">العربية</option>
+            <option value="en">English</option>
+            <option value="es">Español</option>
+            <option value="fr">Français</option>
+            <option value="tr">Türkçe</option>
+            <option value="de">Deutsch</option>
+            <option value="pt">Português</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- step 2 -->
+    <section class="card">
+      <div class="step-head"><span class="step-num">2</span>
+        <div><h2>أرقام حسابك</h2><span>من صفحتك مباشرة — كل ما كانت أدق كان الفحص أدق. اترك الفارغ إذا ما بتعرف</span></div>
+      </div>
+      <div class="fields">
+        <div><label class="f" for="followers">المتابعون</label><input type="number" id="followers" min="0" placeholder="مثال: 5000"></div>
+        <div><label class="f" for="following">تتابع <small>(following)</small></label><input type="number" id="following" min="0" placeholder="مثال: 300"></div>
+        <div><label class="f" for="posts">عدد المنشورات / الفيديوهات</label><input type="number" id="posts" min="0" placeholder="مثال: 80"></div>
+        <div><label class="f" for="avgViews">متوسط مشاهدات آخر ١٠ فيديوهات</label><input type="number" id="avgViews" min="0" placeholder="مثال: 400"></div>
+        <div><label class="f" for="avgLikes">متوسط الإعجاب</label><input type="number" id="avgLikes" min="0" placeholder="مثال: 25"></div>
+        <div><label class="f" for="avgComments">متوسط التعليقات</label><input type="number" id="avgComments" min="0" placeholder="مثال: 3"></div>
+        <div><label class="f" for="perWeek">كم مرة تنشر بالأسبوع؟</label><input type="number" id="perWeek" min="0" max="30" placeholder="مثال: 3"></div>
+        <div><label class="f" for="totalLikes">مجموع اللايكات بالحساب <small>(إن وجد)</small></label><input type="number" id="totalLikes" min="0" placeholder="مثال: 15000"></div>
+        <div><label class="f" for="bestViews">أعلى مشاهدات لفيديو واحد <small>(اختياري)</small></label><input type="number" id="bestViews" min="0" placeholder="مثال: 20000"></div>
+      </div>
+    </section>
+
+    <!-- step 3 -->
+    <section class="card">
+      <div class="step-head"><span class="step-num">3</span>
+        <div><h2>عادات النشر عندك</h2><span>جاوب بصراحة — هون بتكون أغلب أسباب ضعف المشاهدات</span></div>
+      </div>
+      <div id="questions"></div>
+    </section>
+
+    <button class="btn big" id="runBtn" type="button">افحص حسابي وطلّع الملف الكامل ←</button>
+    <p class="note">الفحص بيتم فورًا داخل متصفحك بناءً على الرابط والأرقام اللي دخلتها، وما بينحفظ أي شي.</p>
+  </main>
+
+  <section class="card" id="order" style="margin-top:26px">
+    <div class="step-head"><span class="step-num">$</span>
+      <div><h2>طلب الملف الكامل — <span dir="ltr">$19</span> لملف واحد</h2><span>كل الأخطاء، الإكسبلور، الإحصائيات واللايكات، نصائح الشهرة والنمو، و٣٠ فكرة بهوك وسكربت — باللغة اللي بتختارها</span></div>
+    </div>
+    <div class="fields">
+      <div><label class="f" for="oName">اسمك</label><input type="text" id="oName" placeholder="الاسم"></div>
+      <div><label class="f" for="oEmail">بريدك الإلكتروني</label><input type="text" id="oEmail" placeholder="you@email.com" dir="ltr" style="text-align:left"></div>
+      <div><label class="f" for="oLang">لغة الملف</label>
+        <select id="oLang">
+          <option value="ar">العربية</option><option value="en">English</option><option value="es">Español</option>
+          <option value="fr">Français</option><option value="tr">Türkçe</option><option value="de">Deutsch</option><option value="pt">Português</option>
+        </select></div>
+      <div><label class="f">السعر الإجمالي</label><input type="text" value="$19 — ملف واحد كامل" readonly></div>
+    </div>
+    <button class="btn big" id="orderBtn" type="button" style="margin-top:16px">ادفع الآن عبر PayPal — $19</button>
+    <p class="hint" id="orderMsg">بيستخدم رابط الحساب والمنصة والمجال من نموذج الفحص فوق. عند الضغط بيننسخ طلبك وبيفتح رابط الدفع الآمن عبر PayPal، وبيوصلك الملف الكامل بلغتك المختارة على بريدك بعد إتمام الدفع.</p>
+  </section>
+
+  <!-- report -->
+  <div id="report" aria-live="polite"></div>
+
+  <footer>AxaoHub Audit — فحص حسابات تيك توك وإنستغرام وفيسبوك · axaohub.com</footer>
+</div>
+
+<script>
+var PLATFORMS = {
+  tiktok:    {name:"تيك توك", en:"TikTok", viewWord:"فيديو", algo:"صفحة «لك» (For You)"},
+  instagram: {name:"إنستغرام", en:"Instagram", viewWord:"ريلز", algo:"الريلز والاستكشاف (Explore)"},
+  facebook:  {name:"فيسبوك", en:"Facebook", viewWord:"ريلز / فيديو", algo:"الريلز والموجز (Feed)"}
+};
+var QUESTIONS = [
+  {id:"hook",    q:"أول ثانيتين بالفيديو فيها خطّاف قوي؟", s:"سؤال، نتيجة، أو جملة توقف الإصبع عن التمرير"},
+  {id:"subs",    q:"بتضيف ترجمة / نص على الشاشة؟", s:"أغلب الناس بتشاهد بدون صوت"},
+  {id:"niche",   q:"محتواك كله عن موضوع واحد واضح؟", s:"مو كل يوم موضوع شكل"},
+  {id:"cover",   q:"غلاف / عنوان الفيديو واضح ومقروء؟", s:"نص كبير يشرح الفيديو قبل فتحه"},
+  {id:"bio",     q:"البايو بيشرح شو بتقدم وفيه دعوة واضحة؟", s:"مثل: تابعني لوصفات يومية / رابط الطلب"},
+  {id:"reply",   q:"بترد على التعليقات بأول ساعة؟", s:"التفاعل المبكر بيرفع التوزيع"},
+  {id:"original",q:"المحتوى من تصويرك الأصلي؟", s:"مو إعادة نشر من حسابات ثانية"},
+  {id:"time",    q:"بتنشر بأوقات ثابتة جمهورك صاحي فيها؟", s:"مو عشوائيًا أو بنص الليل"},
+  {id:"cta",     q:"بتطلب تفاعلًا محددًا بنهاية الفيديو؟", s:"سؤال للتعليقات، حفظ، أو مشاركة"},
+  {id:"series",  q:"عندك سلاسل / أجزاء الناس بتتابعها؟", s:"جزء ١، جزء ٢… بيرجعوا عشانه"}
+];
+var answers = {};
+QUESTIONS.forEach(function(q){ answers[q.id] = null; });
+
+function el(id){ return document.getElementById(id); }
+function num(id){ var v = parseFloat(el(id).value); return isNaN(v) ? null : v; }
+function fmt(n){
+  if(n === null || n === undefined || isNaN(n)) return "—";
+  if(n >= 1000000) return (Math.round(n/100000)/10) + " مليون";
+  if(n >= 1000) return (Math.round(n/100)/10) + " ألف";
+  return String(Math.round(n));
+}
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+
+/* ---- build yes/no questions ---- */
+var qBox = el("questions");
+QUESTIONS.forEach(function(q){
+  var row = document.createElement("div"); row.className = "q";
+  row.innerHTML = "<p>" + q.q + "<small>" + q.s + "</small></p>" +
+    '<div class="yn" role="group" aria-label="' + esc(q.q) + '">' +
+    '<button type="button" data-q="' + q.id + '" data-v="yes">نعم</button>' +
+    '<button type="button" data-q="' + q.id + '" data-v="no">لا</button></div>';
+  qBox.appendChild(row);
+});
+qBox.addEventListener("click", function(e){
+  var b = e.target.closest("button[data-q]"); if(!b) return;
+  var id = b.getAttribute("data-q"), v = b.getAttribute("data-v") === "yes";
+  answers[id] = v;
+  b.parentElement.querySelectorAll("button").forEach(function(x){ x.className = ""; });
+  b.className = v ? "on-y" : "on-n";
+});
+
+/* ---- URL parsing ---- */
+function parseUrl(raw){
+  if(!raw) return null;
+  var s = raw.trim();
+  if(!s) return null;
+  if(s.indexOf("://") === -1 && s.indexOf(".") !== -1) s = "https://" + s;
+  try{
+    var u = new URL(s);
+    var host = u.hostname.replace(/^www\.|^m\./,"").toLowerCase();
+    var parts = u.pathname.split("/").filter(Boolean);
+    var platform = null;
+    if(host.indexOf("tiktok.com") !== -1) platform = "tiktok";
+    else if(host.indexOf("instagram.com") !== -1) platform = "instagram";
+    else if(host.indexOf("facebook.com") !== -1 || host === "fb.com" || host === "fb.watch") platform = "facebook";
+    if(!platform) return {error:"هاد الرابط مو من تيك توك أو إنستغرام أو فيسبوك. الصق رابط حسابك من وحدة من هالمنصات الثلاث."};
+    var user = "";
+    if(platform === "tiktok"){
+      var at = parts.filter(function(p){ return p.charAt(0) === "@"; })[0];
+      user = at ? at.slice(1) : (parts[0] || "");
+    } else if(platform === "facebook"){
+      if(parts[0] === "profile.php") user = u.searchParams.get("id") || "profile";
+      else user = parts[0] || "";
+    } else {
+      user = (parts[0] === "reel" || parts[0] === "p") ? "" : (parts[0] || "");
+    }
+    user = decodeURIComponent(user).replace(/^@/,"");
+    if(!user) return {error:"الرابط ما فيه اسم حساب واضح. افتح صفحتك الشخصية وانسخ رابطها، مثال: tiktok.com/@username"};
+    var clean = platform === "tiktok" ? "https://www.tiktok.com/@" + user
+              : platform === "instagram" ? "https://www.instagram.com/" + user + "/"
+              : "https://www.facebook.com/" + user;
+    return {platform:platform, user:user, url:clean};
+  }catch(e){
+    /* maybe a bare username */
+    var bare = s.replace(/^@/,"");
+    if(/^[A-Za-z0-9._-]{2,40}$/.test(bare)) return {platform:el("platform").value, user:bare, url:null, bare:true};
+    return {error:"ما قدرت أقرأ هالرابط. تأكد إنه رابط حساب صحيح من تيك توك أو إنستغرام أو فيسبوك."};
+  }
+}
+function refreshDetected(){
+  var box = el("detected"), raw = el("url").value;
+  if(!raw.trim()){ box.className = "detected"; box.innerHTML = ""; return null; }
+  var r = parseUrl(raw);
+  if(r.error){ box.className = "detected err"; box.textContent = "⚠️ " + r.error; return null; }
+  el("platform").value = r.platform;
+  box.className = "detected ok";
+  box.innerHTML = "✓ تم التعرف: حساب <b dir=\"ltr\">@" + esc(r.user) + "</b> على <b>" + PLATFORMS[r.platform].name + "</b>" +
+    (r.url ? ' — <a href="' + esc(r.url) + '" target="_blank" rel="noopener">افتح الحساب ↗</a>' : "");
+  return r;
+}
+el("url").addEventListener("input", refreshDetected);
+el("platform").addEventListener("change", refreshDetected);
+
+el("demoBtn").addEventListener("click", function(){
+  el("url").value = "https://www.tiktok.com/@example.kitchen";
+  el("niche").value = "طبخ ووصفات"; el("goal").value = "followers";
+  el("followers").value = 5200; el("following").value = 1800; el("posts").value = 64;
+  el("avgViews").value = 380; el("avgLikes").value = 21; el("avgComments").value = 2;
+  el("perWeek").value = 2; el("bestViews").value = 45000;
+  var demo = {hook:false, subs:false, niche:true, cover:false, bio:false, reply:true, original:true, time:false, cta:false, series:false};
+  Object.keys(demo).forEach(function(id){
+    answers[id] = demo[id];
+    qBox.querySelectorAll('button[data-q="' + id + '"]').forEach(function(b){
+      b.className = (b.getAttribute("data-v") === "yes") === demo[id] ? (demo[id] ? "on-y" : "on-n") : "";
+    });
+  });
+  refreshDetected();
+});
+
+
+var LANGS = {ar:"العربية",en:"English",es:"Español",fr:"Français",tr:"Türkçe",de:"Deutsch",pt:"Português"};
+var NICHE_EN = {"تعليمي ومعلومات":"education","كوميديا وترفيه":"comedy","طبخ ووصفات":"cooking","رياضة ولياقة":"fitness","تقنية وهواتف":"tech","منتجات وتجارة":"products","جمال وعناية":"beauty","سفر وأماكن":"travel","ألعاب":"gaming","محتوى عام":"general content"};
+/* 30 ideas: format x angle templates per language */
+var IDEA_T = {
+ar:{dir:"rtl",h:"٣٠ فكرة فيديو بهوك وسكربت جاهز",sub:"مصممة لمجال «{n}» وباللغة المختارة للملف. صوّرها بنفس الترتيب أو اختر الأقرب لأسلوبك.",
+ formats:["قائمة أخطاء","قبل / بعد","تحدي ٧ أيام","سرّ المحترفين","سؤال وجواب","مقارنة","قصة قصيرة","تجربة مباشرة","أداة / طريقة","رد على تعليق"],
+ angles:["أخطاء تدمّر نتيجتك","نتيجة سريعة بأقل جهد","ما لا يخبرك به أحد"],
+ hook:"أوقف التمرير: هذا أهم ما تحتاج معرفته عن {n} اليوم",
+ hook2:"٩٠٪ يخطئون في {n} بهذه الطريقة… وأنت؟",
+ hook3:"جرّبت هذا في {n} لمدة أسبوع، والنتيجة صدمتني",
+ script:"المشهد ١ (٠–٣ ثوانٍ): قل الهوك بوجهك للكاميرا مع نص كبير على الشاشة.\nالمشهد ٢: اعرض المشكلة بمثال حقيقي من {n}، ثم الحل خطوة بخطوة بدون مقدمات.\nالمشهد ٣: اختم بسؤال محدد للتعليقات واطلب الحفظ: «احفظه لأنك ستحتاجه».",
+ idea:"فكرة {i}: {f} — {a} في {n}"},
+en:{dir:"ltr",h:"30 video ideas with a strong hook and ready script",sub:"Built for your {n} niche, in your chosen file language. Film in order or pick the closest to your style.",
+ formats:["Mistakes list","Before / after","7-day challenge","Pro secret","Q&A","Comparison","Short story","Live test","Tool / method","Reply to a comment"],
+ angles:["mistakes killing your results","fast results with less effort","what nobody tells you"],
+ hook:"Stop scrolling: this is the most important thing about {n} today",
+ hook2:"90% of people get {n} wrong like this… do you?",
+ hook3:"I tried this in {n} for a week and the result shocked me",
+ script:"Scene 1 (0–3s): say the hook to camera with big on-screen text.\nScene 2: show the problem with a real {n} example, then the fix step by step, no intro.\nScene 3: end with one specific question for comments and ask for a save.",
+ idea:"Idea {i}: {f} — {a} in {n}"},
+es:{dir:"ltr",h:"30 ideas de video con gancho fuerte y guion listo",sub:"Para tu nicho de {n}, en el idioma elegido.",
+ formats:["Lista de errores","Antes / después","Reto de 7 días","Secreto profesional","Preguntas y respuestas","Comparación","Historia corta","Prueba en vivo","Herramienta / método","Respuesta a un comentario"],
+ angles:["errores que arruinan tus resultados","resultados rápidos con menos esfuerzo","lo que nadie te cuenta"],
+ hook:"Deja de deslizar: esto es lo más importante sobre {n} hoy",
+ hook2:"El 90% se equivoca en {n} así… ¿y tú?",
+ hook3:"Probé esto en {n} durante una semana y el resultado me sorprendió",
+ script:"Escena 1 (0–3s): di el gancho a cámara con texto grande.\nEscena 2: muestra el problema con un ejemplo real de {n} y la solución paso a paso.\nEscena 3: termina con una pregunta concreta y pide guardar el video.",
+ idea:"Idea {i}: {f} — {a} en {n}"},
+fr:{dir:"ltr",h:"30 idées de vidéos avec accroche forte et script prêt",sub:"Pour votre niche {n}, dans la langue choisie.",
+ formats:["Liste d'erreurs","Avant / après","Défi 7 jours","Secret de pro","Questions-réponses","Comparaison","Histoire courte","Test en direct","Outil / méthode","Réponse à un commentaire"],
+ angles:["erreurs qui ruinent vos résultats","résultats rapides avec moins d'effort","ce que personne ne vous dit"],
+ hook:"Arrêtez de scroller : le plus important sur {n} aujourd'hui",
+ hook2:"90 % se trompent sur {n} comme ça… et vous ?",
+ hook3:"J'ai testé ça en {n} pendant une semaine, résultat choquant",
+ script:"Scène 1 (0–3s) : dites l'accroche face caméra, texte en gros plan.\nScène 2 : montrez le problème avec un exemple réel de {n}, puis la solution étape par étape.\nScène 3 : terminez par une question précise et demandez d'enregistrer.",
+ idea:"Idée {i} : {f} — {a} en {n}"},
+tr:{dir:"ltr",h:"Güçlü kanca ve hazır senaryoyla 30 video fikri",sub:"{n} alanınız için, seçtiğiniz dilde.",
+ formats:["Hatalar listesi","Öncesi / sonrası","7 gün meydan okuma","Profesyonel sırrı","Soru cevap","Karşılaştırma","Kısa hikaye","Canlı test","Araç / yöntem","Yoruma cevap"],
+ angles:["sonuçlarınızı mahveden hatalar","daha az çabayla hızlı sonuç","kimsenin söylemedikleri"],
+ hook:"Kaydırmayı bırak: bugün {n} hakkında en önemli şey bu",
+ hook2:"%90 {n} konusunda böyle hata yapıyor… ya sen?",
+ hook3:"Bunu {n} alanında bir hafta denedim, sonuç şok etti",
+ script:"Sahne 1 (0–3 sn): kancayı kameraya söyle, büyük yazıyla.\nSahne 2: sorunu gerçek bir {n} örneğiyle göster, çözümü adım adım anlat.\nSahne 3: net bir soruyla bitir ve kaydetmelerini iste.",
+ idea:"Fikir {i}: {f} — {n} alanında {a}"},
+de:{dir:"ltr",h:"30 Video-Ideen mit starkem Hook und fertigem Skript",sub:"Für deine Nische {n}, in deiner gewählten Sprache.",
+ formats:["Fehlerliste","Vorher / nachher","7-Tage-Challenge","Profi-Geheimnis","Fragen & Antworten","Vergleich","Kurzgeschichte","Live-Test","Tool / Methode","Antwort auf Kommentar"],
+ angles:["Fehler, die deine Ergebnisse ruinieren","schnelle Ergebnisse mit weniger Aufwand","was dir niemand sagt"],
+ hook:"Stopp: Das Wichtigste über {n} heute",
+ hook2:"90 % machen {n} so falsch… du auch?",
+ hook3:"Ich habe das eine Woche in {n} getestet – Ergebnis schockierend",
+ script:"Szene 1 (0–3s): Hook in die Kamera, großer Text.\nSzene 2: Problem mit echtem {n}-Beispiel zeigen, Lösung Schritt für Schritt.\nSzene 3: Mit konkreter Frage enden und ums Speichern bitten.",
+ idea:"Idee {i}: {f} — {a} in {n}"},
+pt:{dir:"ltr",h:"30 ideias de vídeo com gancho forte e roteiro pronto",sub:"Para o seu nicho de {n}, no idioma escolhido.",
+ formats:["Lista de erros","Antes / depois","Desafio de 7 dias","Segredo de profissional","Perguntas e respostas","Comparação","História curta","Teste ao vivo","Ferramenta / método","Resposta a comentário"],
+ angles:["erros que destroem seus resultados","resultados rápidos com menos esforço","o que ninguém te conta"],
+ hook:"Pare de rolar: o mais importante sobre {n} hoje",
+ hook2:"90% erram em {n} assim… e você?",
+ hook3:"Testei isso em {n} por uma semana e o resultado me chocou",
+ script:"Cena 1 (0–3s): fale o gancho para a câmera com texto grande.\nCena 2: mostre o problema com exemplo real de {n} e a solução passo a passo.\nCena 3: termine com pergunta específica e peça para salvar.",
+ idea:"Ideia {i}: {f} — {a} em {n}"}
+};
+function buildIdeas(lang, niche){
+  var T = IDEA_T[lang] || IDEA_T.ar;
+  var n = lang === "ar" ? niche : (NICHE_EN[niche] || niche);
+  var hooks = [T.hook, T.hook2, T.hook3];
+  var out = [], i = 0;
+  T.angles.forEach(function(a, ai){
+    T.formats.forEach(function(f){
+      i++;
+      out.push({
+        title: T.idea.replace("{i}", i).replace("{f}", f).replace("{a}", a).replace("{n}", n),
+        hook: hooks[ai].replace(/\{n\}/g, n),
+        script: T.script.replace(/\{n\}/g, n),
+        tag: f
+      });
+    });
+  });
+  return {T:T, ideas:out};
+}
+
+/* ---- audit engine ---- */
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+
+function runAudit(){
+  var parsed = refreshDetected();
+  var platform = el("platform").value;
+  var user = parsed && !parsed.error ? parsed.user : "";
+  var niche = el("niche").value, goal = el("goal").value;
+  var followers = num("followers"), following = num("following"), posts = num("posts");
+  var avgViews = num("avgViews"), avgLikes = num("avgLikes"), avgComments = num("avgComments");
+  var perWeek = num("perWeek"), bestViews = num("bestViews"), totalLikes = num("totalLikes");
+  var lang = el("lang").value;
+  var P = PLATFORMS[platform];
+
+  var issues = [];   // {sev, title, why, fix}
+  function issue(sev,title,why,fix){ issues.push({sev:sev,title:title,why:why,fix:fix}); }
+
+  /* metrics */
+  var viewRatio = (followers && avgViews !== null) ? avgViews / followers : null;      // views per follower
+  var engRate   = (avgViews && avgLikes !== null) ? (avgLikes + (avgComments||0)) / avgViews * 100 : null;
+  var followRatio = (followers && following !== null) ? following / followers : null;
+  var viralGap = (avgViews && bestViews) ? bestViews / avgViews : null;
+
+  /* --- profile score --- */
+  var profile = 55;
+  if(answers.bio === true) profile += 25; else if(answers.bio === false){ profile -= 20;
+    issue("high","البايو ما بيبيع حسابك","الزائر بيقرر يتابعك أو يطلع خلال ثوانٍ من قراءة البايو. إذا ما فهم شو بتقدم وليش يتابعك، بيطلع حتى لو الفيديو عجبه.",
+      "اكتب البايو بصيغة: شو بتقدم + لمين + كل كم + دعوة. مثال جاهز تحت بالتقرير."); }
+  if(followRatio !== null && followRatio > 0.8 && followers < 50000){ profile -= 15;
+    issue("med","بتتابع ناس أكثر من اللي بيتابعوك تقريبًا","نسبة المتابَعة العالية (" + fmt(following) + " مقابل " + fmt(followers) + " متابع) بتعطي انطباع حساب تبادل متابعات، وبتضعف ثقة الزائر والعلامات التجارية.",
+      "خفف المتابعة تدريجيًا للحسابات اللي ما بتتفاعل معها فعلًا، وخلي النسبة تحت ٣٠٪ من متابعينك."); }
+  if(user && /[0-9]{4,}/.test(user)){ profile -= 8;
+    issue("low","اسم المستخدم فيه أرقام كثيرة","الأرقام الطويلة بالاسم بتخليه صعب الحفظ والبحث، وبتعطي انطباع حساب مؤقت.",
+      "إذا متاح، غيّر الاسم لصيغة قصيرة فيها كلمة من مجالك، مثل: " + niche.split(" ")[0] + ".اسمك"); }
+  if(goal === "sales" && answers.bio !== true){ profile -= 10;
+    issue("high","هدفك بيع، بس ما في طريق شراء واضح","المشاهدات بدون رابط طلب أو واتساب بالبايو يعني زبائن بيضيعوا قبل ما يشتروا.",
+      "حط رابط طلب واحد واضح بالبايو واذكره بآخر كل فيديو."); }
+
+  /* --- content score --- */
+  var content = 50;
+  if(answers.hook === true) content += 20; else if(answers.hook === false){ content -= 22;
+    issue("high","أول ثانيتين ضعيفة — السبب الأول لقلة المشاهدات","خوارزمية " + P.algo + " بتقيس كم واحد كمّل المشاهدة. إذا البداية بطيئة أو فيها مقدمة طويلة، الناس بتقلب وبيوقف التوزيع قبل ما يوصل لجمهور أكبر.",
+      "ابدأ بالنتيجة أو بسؤال صادم من أول لحظة، وبدون «أهلًا وسهلًا». أمثلة خطّافات جاهزة لمجالك تحت."); }
+  if(answers.subs === true) content += 12; else if(answers.subs === false){ content -= 12;
+    issue("med","ما في نص / ترجمة على الشاشة","قسم كبير من المشاهدة بيصير بدون صوت، وبدون نص المشاهد ما بيفهم الفكرة فبيقلب بسرعة.",
+      "فعّل الترجمة التلقائية واكتب الفكرة الأساسية بنص كبير بأول الشاشة."); }
+  if(answers.niche === true) content += 12; else if(answers.niche === false){ content -= 16;
+    issue("high","المحتوى مشتت بين مواضيع كثيرة","الخوارزمية ما بتعرف لمين تعرض فيديوهاتك، والمتابع ما بيعرف شو يتوقع منك، فبينخفض التوزيع والمتابعة معًا.",
+      "التزم بموضوع واحد رئيسي (" + niche + ") لـ٩٠٪ من منشوراتك لمدة شهر كامل على الأقل."); }
+  if(answers.cover === true) content += 8; else if(answers.cover === false){ content -= 8;
+    issue("low","أغلفة الفيديوهات غير واضحة","الغلاف هو إعلان الفيديو بصفحتك وبالبحث. غلاف مبهم يعني نقرات أقل حتى من متابعينك.",
+      "نص غلاف من ٣–٥ كلمات بخط كبير يشرح فائدة الفيديو، بنفس الستايل دائمًا."); }
+  if(answers.original === false){ content -= 20;
+    issue("high","إعادة نشر محتوى غيرك","" + P.name + " بيخفّض توزيع المحتوى المعاد نشره أو اللي عليه علامة مائية من منصة ثانية، وممكن يعرض حسابك لتقييد.",
+      "صوّر بنفسك حتى لو بكاميرا الموبايل، وإذا أخدت فكرة من حدا أعد تنفيذها بأسلوبك ووجهك أو صوتك."); }
+  else if(answers.original === true) content += 8;
+  if(answers.series === true) content += 6; else if(answers.series === false){
+    issue("low","ما عندك سلاسل ترجّع الناس","الفيديو الواحد بيجيب مشاهدة، بس السلسلة بتجيب متابَعة ورجعة يومية لصفحتك.",
+      "حوّل أنجح موضوع عندك لسلسلة مرقمة: «يوم ١ من…»، «الجزء ٢» وهكذا."); }
+
+  /* --- engagement score --- */
+  var engagement = 50;
+  if(engRate !== null){
+    if(engRate >= 8) engagement += 28;
+    else if(engRate >= 5) engagement += 18;
+    else if(engRate >= 3) engagement += 6;
+    else { engagement -= 16;
+      issue("high","نسبة التفاعل ضعيفة (" + engRate.toFixed(1) + "٪ من المشاهدات)","الإعجاب والتعليق إشارات بتقول للخوارزمية «هالمحتوى يستاهل ناس أكثر». تفاعل ضعيف يعني توزيع بيوقف بكير. المعدل الصحي ٥٪ وفوق.",
+        "اطلب تفاعلًا واحدًا محددًا بكل فيديو: سؤال سهل للتعليقات أو «احفظه لوقت الحاجة»، ورد على كل تعليق بسؤال ثاني."); }
+  }
+  if(answers.reply === true) engagement += 12; else if(answers.reply === false){ engagement -= 12;
+    issue("med","ما بترد على التعليقات بسرعة","أول ساعة بعد النشر هي اختبار الفيديو. تعليقات بلا رد يعني محادثة ميتة وإشارة سلبية للتوزيع.",
+      "خصص أول ٣٠–٦٠ دقيقة بعد النشر للرد على كل تعليق، وثبّت أفضل تعليق."); }
+  if(answers.cta === true) engagement += 10; else if(answers.cta === false){ engagement -= 8;
+    issue("med","ما في دعوة تفاعل بنهاية الفيديو","الناس ما بتتفاعل تلقائيًا؛ لازم تطلب منهم شي واحد واضح.",
+      "اختم بسؤال واحد محدد يخص موضوع الفيديو، مو «لا تنسوا اللايك والاشتراك»."); }
+  if(avgComments !== null && avgViews && avgComments / avgViews * 100 < 0.3){ engagement -= 6;
+    issue("med","التعليقات شبه معدومة","التعليق أقوى إشارة من الإعجاب. قلّته بتعني إن المحتوى بينشاف وبينتسى بدون ما يفتح نقاش.",
+      "ازرع سؤالًا خلافيًا خفيفًا أو خيارين (أ أو ب) بقلب الفيديو، ورد بفيديو على أفضل تعليق."); }
+
+  /* --- consistency score --- */
+  var consistency = 50;
+  if(perWeek !== null){
+    if(perWeek >= 5) consistency += 30;
+    else if(perWeek >= 3) consistency += 16;
+    else if(perWeek >= 1){ consistency -= 8;
+      issue("med","النشر قليل (" + perWeek + " بالأسبوع)","الخوارزمية بتكافئ الحسابات النشيطة بانتظام، وكل فيديو إضافي فرصة جديدة للانتشار. بمنافسة " + P.name + "، مرتين بالأسبوع ما بيكفي للنمو السريع.",
+        "استهدف ٤–٧ منشورات أسبوعيًا لفترة التجربة، وصوّر دفعة وحدة بيوم واحد."); }
+    else { consistency -= 30;
+      issue("high","تقريبًا ما بتنشر","بدون نشر منتظم ما في بيانات تتعلم منها الخوارزمية ولا سبب يرجع المتابع.",
+        "ابدأ بجدول بسيط: فيديو كل يومين لمدة أسبوعين، بعدها قيّم."); }
+  }
+  if(answers.time === true) consistency += 12; else if(answers.time === false){ consistency -= 10;
+    issue("low","أوقات النشر عشوائية","النشر وقت جمهورك نايم بيقتل دفعة التفاعل الأولى اللي بيحتاجها الفيديو.",
+      "جرّب النشر بين ٧–١٠ مساءً بتوقيت جمهورك لأسبوع، وقارن النتائج من إحصائيات الحساب."); }
+  if(posts !== null && posts < 30){ consistency -= 6;
+    issue("low","عدد المنشورات لسه قليل (" + fmt(posts) + ")","الحساب بمرحلة التجربة: الخوارزمية لسه بتتعرف على جمهورك، والحكم على المشاهدات هلأ بكير.",
+      "ركّز على أول ٥٠–١٠٠ فيديو كمرحلة اختبار مواضيع وأساليب، بدون ما تحذف شي."); }
+
+  /* --- discoverability / views score --- */
+  var discovery = 50;
+  if(viewRatio !== null){
+    if(viewRatio >= 1) discovery += 30;
+    else if(viewRatio >= 0.5) discovery += 16;
+    else if(viewRatio >= 0.2) discovery += 2;
+    else { discovery -= 20;
+      issue("high","مشاهداتك أقل بكثير من عدد متابعينك","متوسط " + fmt(avgViews) + " مشاهدة مقابل " + fmt(followers) + " متابع يعني حتى متابعينك ما عم يوصلهم المحتوى — إشارة إن التوزيع مقيّد بسبب ضعف الاحتفاظ بالمشاهد أو تشتت الموضوع.",
+        "اشتغل على الخطّاف وأول ٣ ثوانٍ قبل أي شي ثاني، وثبّت موضوعًا واحدًا، وراقب نسبة إكمال المشاهدة بإحصائيات كل فيديو."); }
+  }
+  if(viralGap !== null && viralGap >= 20){
+    issue("med","عندك فيديو ضرب (" + fmt(bestViews) + ") بس ما كررته","الفارق الكبير بين أفضل فيديو ومتوسطك بيقول إن عندك وصفة ناجحة مجربة، بس ما عم تعيد إنتاجها.",
+      "حلّل هالفيديو: الموضوع، أول جملة، الطول، وقت النشر — واعمل ٥ نسخ جديدة بنفس الوصفة بزوايا مختلفة.");
+    discovery += 6;
+  }
+  if(answers.niche === true) discovery += 8;
+  if(answers.hook === true) discovery += 10;
+
+  profile = clamp(Math.round(profile),5,98);
+  content = clamp(Math.round(content),5,98);
+  engagement = clamp(Math.round(engagement),5,98);
+  consistency = clamp(Math.round(consistency),5,98);
+  discovery = clamp(Math.round(discovery),5,98);
+  var total = Math.round((profile + content + engagement + consistency + discovery) / 5);
+
+  var verdict, verdictText;
+  if(total >= 75){ verdict = "حساب قوي، جاهز للتوسع 🚀"; verdictText = "الأساسيات عندك صح. ركّز هلأ على مضاعفة اللي بينجح: سلاسل، تعاونات، وإعادة إنتاج أفضل فيديوهاتك بصيغ جديدة."; }
+  else if(total >= 55){ verdict = "حساب جيد بس في تسريبات ⚠️"; verdictText = "عندك قاعدة تنبنى عليها، بس كم خطأ عم يسرّب مشاهداتك. صلّح الأخطاء العالية الخطورة تحت أولًا وبتلاحظ فرق خلال أسبوعين."; }
+  else if(total >= 38){ verdict = "المشاهدات ضعيفة لسبب واضح 🔍"; verdictText = "موضوع مو حظ ولا خوارزمية ضدك: في أخطاء محددة بالخطّاف والتفاعل والاستمرارية عم توقف التوزيع. الخطة تحت مرتبة بالأولوية."; }
+  else { verdict = "الحساب يحتاج إعادة بناء 🛠️"; verdictText = "الأساسيات ناقصة: هوية واضحة، خطّاف قوي، ونشر منتظم. الخبر الحلو إن إصلاحها سريع، وابدأ بخطة الـ١٤ يوم خطوة بخطوة."; }
+
+  /* platform-specific tips */
+  var platTips = {
+    tiktok: [
+      "أول ٣ ثوانٍ هي كل شي: ادخل بالموضوع فورًا بدون سلام أو تعريف بنفسك.",
+      "طول الفيديو المثالي للانتشار غالبًا ٢١–٤٥ ثانية للمحتوى الخفيف، وأطول فقط إذا القصة بتشد.",
+      "استخدم ٣–٥ هاشتاغات دقيقة من مجالك بدل هاشتاغات عامة مثل #fyp.",
+      "رد على التعليقات بفيديوهات — هاي من أقوى طرق رفع التوزيع بتيك توك.",
+      "ثبّت أفضل ٣ فيديوهات بأعلى صفحتك كواجهة للزائر الجديد."
+    ],
+    instagram: [
+      "الريلز هو محرك النمو: انشر ريلز قصير (٧–٢٠ ثانية) بفكرة واحدة واضحة.",
+      "أول إطار بالريلز لازم يكون عنوانًا مقروءًا، لأن كثيرين بيقرروا من الصورة المصغرة.",
+      "فعّل مشاركة الريلز على فيسبوك من الإعدادات لتضاعف الوصول بدون جهد إضافي.",
+      "الستوري اليومي بيحافظ على علاقتك بمتابعينك ويرفع ترتيبك عندهم بالموجز.",
+      "اكتب كابشن فيه كلمات بحث مجالك — إنستغرام صار محرك بحث فعليًا."
+    ],
+    facebook: [
+      "الريلز بفيسبوك لسه بياخد دفعًا كبيرًا لغير المتابعين — ركّز عليه أولًا.",
+      "العناوين الواضحة والمباشرة بتشتغل بفيسبوك أكثر من الغموض، والجمهور أكبر عمرًا.",
+      "انشر بنفس الوقت بالمجموعات المهتمة بمجالك (بدون إزعاج) لوصول إضافي.",
+      "الفيديوهات الأطول شوي (دقيقة+) مع قصة بتجيب تعليقات ومشاركات أكثر هون.",
+      "فعّل وضع الاحترافي وتابع «لوحة المعلومات» لتعرف أي محتوى بيجيب متابعين فعليًا."
+    ]
+  }[platform];
+
+  var goalTip = {
+    views:"هدفك انتشار: قِس نجاحك بنسبة إكمال المشاهدة والمشاركات، مو بعدد المتابعين.",
+    followers:"هدفك متابعين: كل فيديو لازم يجاوب الزائر على سؤال «ليش أتابعك؟» — وعد واضح وسلسلة مستمرة.",
+    sales:"هدفك بيع: ٨٠٪ محتوى قيمة مجانية و٢٠٪ عرض منتج، مع إثباتات وآراء زبائن.",
+    brand:"هدفك اسم شخصي: وجهك وصوتك وقصتك هي العلامة — كن ثابتًا بالستايل والرسالة."
+  }[goal];
+
+  /* hooks by niche */
+  var hookBank = {
+    "طبخ ووصفات":["أوعك تعمل هالغلطة وانت بتطبخ…","وصفة بـ٣ مكونات بس، وطعمها فاخر","سر المطاعم اللي ما بيقولوه إلك","إذا عندك بطاطا بالبيت، اعمل هاي","هالطبخة بتخلص بـ١٠ دقائق بس"],
+    "تعليمي ومعلومات":["٩٠٪ من الناس ما بيعرفوا هالمعلومة","هاد الشي بيصير معك كل يوم وانت ما بتعرف ليش","٣ أخطاء بتدمر نتيجتك بدون ما تنتبه","الحقيقة اللي ما حدا بيحكيها عن…","تعلّم هالمهارة بـ٦٠ ثانية"],
+    "كوميديا وترفيه":["لما أمك تقولك: تعال شوي…","أنواع الناس لما… أي واحد أنت؟","أنا بعد ما قلت «آخر مرة»","الفرق بين أول الشهر وآخره","موقف صار مع الكل بس ما حدا اعترف"],
+    "رياضة ولياقة":["تمرين واحد بيغيّر جسمك بـ٣٠ يوم","بتعمل هالتمرين غلط من سنين","بدون أجهزة وبدون نادي: اعمل هاد","شو بيصير بجسمك إذا… كل يوم؟","٣ أخطاء بتوقف عضلاتك عن النمو"],
+    "تقنية وهواتف":["إعداد مخفي بهاتفك لازم تفعّله هلأ","أوعك تشتري هالهاتف قبل ما تشوف هاد","٣ تطبيقات بتغيّر استخدامك للهاتف","هاتفك بطيء؟ السبب مو اللي بتفكره","ميزة سرية بـ… ما حدا بيستخدمها"],
+    "منتجات وتجارة":["هالمنتج حلّ لي مشكلة سنين","قبل ما تشتري… شوف الفرق بنفسك","ليش الكل عم يطلب هاد؟ جرّبته عنك","٣ أسباب تخليك تبدّل منتجك الحالي","النتيجة بعد أسبوع من الاستخدام"],
+    "جمال وعناية":["غلطة بتدمر بشرتك كل يوم","روتين بـ٣ خطوات بس لبشرة صافية","المنتج الرخيص اللي غلب الغالي","أوعك تحط هاد على وجهك","سر البشرة النضرة مو بالمنتجات"],
+    "سفر وأماكن":["مكان ما حدا بيعرفه بـ… ولازم تزوره","سافرت بـ… بميزانية صغيرة، هيك عملتها","أرخص طريقة توصل لـ…","هالمكان شكله من كوكب ثاني","٥ أماكن بـ… بيوم واحد بس"],
+    "ألعاب":["حركة سرية ما بيعرفها إلا المحترفين","هيك بتفوز كل مرة بـ…","أكبر غلطة بيعملها المبتدئين","تحدي: أخلص المرحلة بدون ما…","إعداداتي الكاملة، انسخها"],
+    "محتوى عام":["شفت هالشي؟ ما رح تصدق النتيجة","جرّبت هاد لمدة أسبوع، وهي النتيجة","ليش ما حدا بيحكي عن هالموضوع؟","٣ أشياء غيّرت يومي بالكامل","القصة اللي صارت معي مبارح…"]
+  };
+  var hooks = hookBank[niche] || hookBank["محتوى عام"];
+
+  var bioTemplate = "🎯 " + niche + " بشكل بسيط ومفيد\n📅 فيديو جديد كل يوم\n👇 ابدأ من الفيديو المثبّت" +
+    (goal === "sales" ? "\n🛒 للطلب: الرابط تحت" : "\n💬 سؤالك؟ اكتبه بالتعليقات");
+
+  var plan = [
+    ["اليوم ١–٢","صلّح الواجهة: بايو جديد بالصيغة المقترحة، صورة واضحة، وتثبيت أفضل ٣ فيديوهات."],
+    ["اليوم ٣","حلّل أفضل ٣ فيديوهات عندك: شو الموضوع وأول جملة؟ اكتب الوصفة المشتركة."],
+    ["اليوم ٤–٥","صوّر ٤ فيديوهات دفعة وحدة بخطّافات من القائمة تحت، مع نص على الشاشة."],
+    ["اليوم ٦–٧","انشر يوميًا بوقت ثابت (٧–١٠ مساءً)، ورد على كل تعليق بأول ساعة."],
+    ["اليوم ٨","حوّل أنجح فيديو هالأسبوع لجزء ثاني أو سلسلة مرقمة."],
+    ["اليوم ٩–١٠","جرّب صيغة جديدة: رد بفيديو على تعليق، أو قبل/بعد، أو قائمة أخطاء."],
+    ["اليوم ١١","ادرس الإحصائيات: أي فيديو أعلى إكمال مشاهدة؟ كرر موضوعه بزاوية جديدة."],
+    ["اليوم ١٢–١٤","انشر ٣ فيديوهات من نفس الوصفة الناجحة، وقارن المتوسط الجديد بمتوسطك القديم."]
+  ];
+
+  /* sort issues by severity */
+  var sevRank = {high:0, med:1, low:2};
+  issues.sort(function(a,b){ return sevRank[a.sev] - sevRank[b.sev]; });
+  var sevName = {high:"خطأ مؤثر", med:"يحتاج إصلاح", low:"تحسين"};
+
+  /* ring */
+  var R = 74, C = 2 * Math.PI * R;
+  var ringColor = total >= 70 ? "var(--good)" : total >= 45 ? "var(--warn)" : "var(--bad)";
+
+  var barsData = [["الملف الشخصي",profile],["المحتوى والخطّاف",content],["التفاعل",engagement],["الاستمرارية",consistency],["الانتشار والمشاهدات",discovery]];
+
+  var html = "";
+  html += '<section class="card"><div class="rep-head">';
+  html += '<div class="ring-wrap"><div class="ring"><svg width="170" height="170" viewBox="0 0 170 170">' +
+    '<circle cx="85" cy="85" r="' + R + '" fill="none" stroke="var(--surface2)" stroke-width="14"/>' +
+    '<circle cx="85" cy="85" r="' + R + '" fill="none" stroke="' + ringColor + '" stroke-width="14" stroke-linecap="round" stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - total/100)) + '"/></svg>' +
+    '<div class="val"><b>' + total + '</b><span>من ١٠٠</span></div></div></div>';
+  html += '<div class="verdict"><h2>ملف فحص ' + (user ? '<span dir="ltr">@' + esc(user) + '</span>' : "حسابك") + " — " + P.name + "</h2>" +
+    "<p><b style=\"color:var(--ink)\">" + verdict + "</b><br>" + verdictText + "</p>" +
+    '<p style="margin-top:10px"><span class="sev low">الملف الكامل: $19 لملف واحد</span> <span class="sev low">لغة الملف: ' + LANGS[lang] + '</span></p>' +
+    '<div class="kpis">' +
+    '<div class="kpi"><b>' + fmt(followers) + '</b><span>متابع</span></div>' +
+    '<div class="kpi"><b>' + fmt(avgViews) + '</b><span>متوسط المشاهدات</span></div>' +
+    '<div class="kpi"><b>' + (viewRatio !== null ? Math.round(viewRatio*100) + "٪" : "—") + '</b><span>المشاهدات من المتابعين</span></div>' +
+    '<div class="kpi"><b>' + (engRate !== null ? engRate.toFixed(1) + "٪" : "—") + '</b><span>نسبة التفاعل</span></div>' +
+    '<div class="kpi"><b>' + fmt(posts) + '</b><span>فيديو / منشور</span></div>' +
+    '<div class="kpi"><b>' + fmt(totalLikes) + '</b><span>مجموع اللايكات</span></div>' +
+    "</div></div></div>";
+  html += '<div class="bars" style="margin-top:20px">' + barsData.map(function(b){
+    return '<div class="bar-row"><span>' + b[0] + '</span><div class="bar"><i style="width:' + b[1] + '%"></i></div><span>' + b[1] + '</span></div>';
+  }).join("") + "</div></section>";
+
+  html += '<section class="card sec"><h2>ليش ما في مشاهدات؟ الأخطاء مرتبة بالأهمية</h2>' +
+    '<p class="sub">كل خطأ مع سببه والحل العملي — ابدأ من الأعلى.</p>';
+  if(issues.length === 0){
+    html += '<p>ما لقينا أخطاء واضحة من إجاباتك 🎉 إذا المشاهدات لسه ضعيفة، جرّب مواضيع جديدة داخل مجالك وراقب نسبة إكمال المشاهدة بكل فيديو.</p>';
+  } else {
+    html += issues.map(function(i){
+      return '<div class="issue"><span class="sev ' + i.sev + '">' + sevName[i.sev] + '</span><div><h3>' + i.title + "</h3><p>" + i.why + "</p><p><b>الحل:</b> " + i.fix + "</p></div></div>";
+    }).join("");
+  }
+  html += "</section>";
+
+
+  /* why not in explore + weak likes + fame/growth */
+  var exploreReasons = [];
+  if(answers.hook === false) exploreReasons.push("الاحتفاظ بالمشاهد ضعيف من أول ثانيتين، فالخوارزمية ما بتجرّب الفيديو على جمهور الإكسبلور أصلًا.");
+  if(answers.niche === false) exploreReasons.push("تشتت المواضيع بيمنع تصنيف حسابك بفئة واضحة، فما بيعرف النظام لمين يعرضك بالإكسبلور.");
+  if(answers.original === false) exploreReasons.push("المحتوى المعاد نشره أو اللي عليه علامة مائية بينحجب عن التوصية لغير المتابعين.");
+  if(answers.subs === false) exploreReasons.push("غياب النص على الشاشة بيقلل إكمال المشاهدة بدون صوت، وهي إشارة أساسية لدخول الإكسبلور.");
+  if(answers.cover === false) exploreReasons.push("الغلاف غير الواضح بيقلل النقر من شبكة الإكسبلور حتى لو وصلها الفيديو.");
+  if(perWeek !== null && perWeek < 3) exploreReasons.push("النشر القليل يعني فرص أقل: كل فيديو تذكرة يانصيب للإكسبلور، وتذاكرك قليلة.");
+  if(exploreReasons.length === 0) exploreReasons.push("إشاراتك الأساسية سليمة؛ غالبًا الموضوع يحتاج صيغًا أقوى (قوائم، قبل/بعد، قصص) وتكرارًا أكثر لنفس الزاوية الناجحة حتى يلتقطها النظام.");
+  var likesPerView = (avgViews && avgLikes !== null) ? avgLikes/avgViews*100 : null;
+  var likesWhy = [];
+  if(likesPerView !== null && likesPerView < 4) likesWhy.push("لايكاتك " + likesPerView.toFixed(1) + "٪ فقط من المشاهدات (الصحي ٥٪ وفوق): المشاهد بيكمل بدون ما يحس إن الفيديو «يستاهل» تفاعلًا — غالبًا لأن القيمة بتتوزع ببطء أو النهاية ضعيفة.");
+  if(answers.cta === false) likesWhy.push("ما بتطلب تفاعلًا محددًا، والناس ما بتضغط لايك تلقائيًا.");
+  if(answers.hook === false) likesWhy.push("ضعف أول ثانيتين يعني أغلب المشاهدين بيطلعوا قبل ما يوصلون لجزء القيمة اللي بيستاهل لايك.");
+  if(avgComments !== null && avgViews && avgComments/avgViews*100 < 0.3) likesWhy.push("قلة التعليقات بتسحب اللايكات معها: التفاعل بيولّد تفاعلًا.");
+  if(likesWhy.length === 0) likesWhy.push("نسبة لايكاتك ضمن الطبيعي؛ رفعها بيجي من قيمة أسرع بأول الفيديو ونهاية تدفع للحفظ والمشاركة.");
+  var fameTips = [
+    "الشهرة بتيجي من سلسلة واحدة تنضرب، مو من فيديوهات متفرقة: اختر زاوية وكررها ٣٠ مرة بصيغ مختلفة.",
+    "ادرس حسابات مجالك اللي انفجرت مؤخرًا وانسخ البنية (الهوك، الطول، الإيقاع) مو المحتوى نفسه.",
+    "تعاون أو رد بفيديو على حسابات أكبر بمجالك لتصل لجمهورهم.",
+    "انشر نفس الفيديو على المنصات الثلاث بصيغة كل منصة — فرصة الانتشار بتتضاعف.",
+    "كل ما ضرب فيديو، انشر الجزء الثاني خلال ٢٤ ساعة وانت على الموجة.",
+    "ثبّت هويتك: نفس الستايل البصري والجملة الافتتاحية حتى يعرفك الناس من أول لحظة."
+  ];
+  html += '<section class="card sec"><h2>ليش حسابك ما بيظهر بالإكسبلور / صفحة «لك»؟</h2><p class="sub">أسباب مبنية على إجاباتك وأرقامك على ' + P.name + '.</p><ul class="tips">' +
+    exploreReasons.map(function(t){ return "<li>" + t + "</li>"; }).join("") + "</ul></section>";
+  html += '<section class="card sec"><h2>إحصائيات الحساب وليش اللايكات ضعيفة</h2><p class="sub">عندك ' + fmt(posts) + ' فيديو/منشور، مجموع لايكات ' + fmt(totalLikes) + '، متوسط مشاهدات ' + fmt(avgViews) + ' ومتوسط لايك ' + fmt(avgLikes) + ' للفيديو.</p><ul class="tips">' +
+    likesWhy.map(function(t){ return "<li>" + t + "</li>"; }).join("") + "</ul></section>";
+  html += '<section class="card sec"><h2>نصائح الشهرة والنمو</h2><p class="sub">طريق الانتشار الحقيقي بمجال «' + esc(niche) + '».</p><ul class="tips">' +
+    fameTips.map(function(t){ return "<li>" + t + "</li>"; }).join("") + "</ul></section>";
+
+  html += '<section class="card sec"><h2>نصائح ' + P.name + ' لمجال «' + esc(niche) + '»</h2><p class="sub">' + goalTip + '</p><ul class="tips">' +
+    platTips.map(function(t){ return "<li>" + t + "</li>"; }).join("") + "</ul></section>";
+
+  html += '<section class="card sec"><h2>خطة تحسين ١٤ يوم</h2><p class="sub">نفّذها بالترتيب، وبعدها أعد الفحص وقارن النتيجة.</p><div class="plan">' +
+    plan.map(function(d){ return '<div class="day"><b>' + d[0] + "</b><p>" + d[1] + "</p></div>"; }).join("") + "</div></section>";
+
+  html += '<div class="grid cols2" style="margin-top:22px">';
+  html += '<section class="card"><h2 style="font-size:19px;font-weight:900;margin-bottom:12px">بايو مقترح لحسابك</h2><div class="bio-box">' + esc(bioTemplate) + '</div>' +
+    '<p class="hint">عدّل الكلمات لتناسبك، بس خلي البنية: شو بتقدم + كم مرة + خطوة تالية واضحة.</p></section>';
+  html += '<section class="card"><h2 style="font-size:19px;font-weight:900;margin-bottom:6px">خطّافات جاهزة لأول ثانيتين</h2>' +
+    '<p class="sub" style="color:var(--muted);font-size:14px;margin:0 0 8px">قولها واكتبها على الشاشة بنفس الوقت.</p><ol class="hooks">' +
+    hooks.map(function(h){ return "<li>" + h + "</li>"; }).join("") + "</ol></section>";
+  html += "</div>";
+
+
+  var built = buildIdeas(lang, niche);
+  html += '<section class="card sec" dir="' + built.T.dir + '"><h2>' + built.T.h + '</h2><p class="sub">' +
+    built.T.sub.replace("{n}", lang === "ar" ? niche : (NICHE_EN[niche]||niche)) + ' · $19</p>' +
+    built.ideas.map(function(d){
+      return '<div class="idea"><span class="tag">' + esc(d.tag) + '</span><h3>' + esc(d.title) + '</h3>' +
+        '<p class="hook">🎯 ' + esc(d.hook) + '</p><p>' + esc(d.script) + '</p></div>';
+    }).join("") + "</section>";
+
+  html += '<div class="actions">' +
+    '<button class="btn" id="copyBtn" type="button">نسخ التقرير</button>' +
+    '<button class="btn ghost" id="dlBtn" type="button">تحميل ملف التقرير</button>' +
+    '<button class="btn ghost" id="againBtn" type="button">فحص حساب ثاني</button></div>' +
+    '<p class="note">هاد الفحص مبني على الرابط والأرقام والإجابات اللي دخلتها. لربط مباشر مع المنصات وجلب الأرقام تلقائيًا، الخطوة التالية هي ربط واجهات ' + P.name + ' الرسمية.</p>';
+
+  var rep = el("report");
+  rep.innerHTML = html;
+  rep.className = "show";
+  rep.scrollIntoView({behavior:"smooth", block:"start"});
+
+  /* plain-text report for copy/download */
+  var lines = [];
+  lines.push("ملف فحص AxaoHub Audit");
+  lines.push("الحساب: @" + (user || "—") + " (" + P.name + ") — المجال: " + niche);
+  lines.push("النتيجة: " + total + "/100 — " + verdict);
+  lines.push("الملف الكامل: $19 لملف واحد | لغة الملف: " + LANGS[lang]);
+  lines.push("الفيديوهات: " + fmt(posts) + " | مجموع اللايكات: " + fmt(totalLikes));
+  lines.push("المتابعون: " + fmt(followers) + " | متوسط المشاهدات: " + fmt(avgViews) +
+             " | نسبة التفاعل: " + (engRate !== null ? engRate.toFixed(1) + "%" : "—"));
+  lines.push("", "== الأخطاء والحلول ==");
+  issues.forEach(function(i,idx){ lines.push((idx+1) + ". [" + sevName[i.sev] + "] " + i.title); lines.push("   السبب: " + i.why); lines.push("   الحل: " + i.fix); });
+  lines.push("", "== ليش ما بيظهر بالإكسبلور ==");
+  exploreReasons.forEach(function(t){ lines.push("- " + t); });
+  lines.push("", "== ليش اللايكات ضعيفة ==");
+  likesWhy.forEach(function(t){ lines.push("- " + t); });
+  lines.push("", "== نصائح الشهرة والنمو ==");
+  fameTips.forEach(function(t){ lines.push("- " + t); });
+  lines.push("", "== نصائح " + P.name + " ==");
+  platTips.forEach(function(t){ lines.push("- " + t); });
+  lines.push("", "== خطة ١٤ يوم ==");
+  plan.forEach(function(d){ lines.push(d[0] + ": " + d[1]); });
+  lines.push("", "== بايو مقترح ==", bioTemplate, "", "== خطّافات ==");
+  hooks.forEach(function(h,idx){ lines.push((idx+1) + ". " + h); });
+  lines.push("", "== " + built.T.h + " (" + LANGS[lang] + ") ==");
+  built.ideas.forEach(function(d){ lines.push(d.title); lines.push("Hook: " + d.hook); lines.push(d.script); lines.push(""); });
+  var textReport = lines.join("\n");
+
+  el("copyBtn").addEventListener("click", function(){
+    var btn = this;
+    function done(){ btn.textContent = "تم النسخ ✓"; setTimeout(function(){ btn.textContent = "نسخ التقرير"; }, 2000); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(textReport).then(done, function(){ fallback(); });
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement("textarea"); ta.value = textReport;
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); done(); }catch(e){}
+      document.body.removeChild(ta);
+    }
+  });
+  el("dlBtn").addEventListener("click", function(){
+    var blob = new Blob(["\ufeff" + textReport], {type:"text/plain;charset=utf-8"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "axaohub-audit-" + (user || platform) + ".txt";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 3000);
+  });
+  el("againBtn").addEventListener("click", function(){
+    el("formCard").scrollIntoView({behavior:"smooth"});
+    el("url").focus();
+  });
+}
+
+el("lang").addEventListener("change", function(){ el("oLang").value = this.value; });
+el("oLang").addEventListener("change", function(){ el("lang").value = this.value; });
+el("orderBtn").addEventListener("click", function(){
+  var parsed = parseUrl(el("url").value);
+  var order = ["طلب ملف AxaoHub Audit الكامل — $19 لملف واحد",
+    "الاسم: " + (el("oName").value || "—"),
+    "البريد: " + (el("oEmail").value || "—"),
+    "المنصة: " + PLATFORMS[el("platform").value].name,
+    "رابط الحساب: " + (el("url").value || "—"),
+    "الحساب: @" + (parsed && parsed.user ? parsed.user : "—"),
+    "المجال: " + el("niche").value,
+    "لغة الملف: " + LANGS[el("oLang").value],
+    "السعر: $19"].join("\n");
+  var msg = el("orderMsg");
+  function done(){ msg.textContent = "✓ تم نسخ تفاصيل طلبك ($19، لغة الملف: " + LANGS[el("oLang").value] + "). أكمل الدفع في صفحة PayPal التي فتحت، واحتفظ بتفاصيل الطلب المنسوخة."; window.open("https://www.paypal.com/ncp/payment/8P6KPZRZKLL9N","_blank","noopener"); }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(order).then(done, done); }
+  else { msg.textContent = order; }
+});
+
+el("runBtn").addEventListener("click", function(){
+  var raw = el("url").value.trim();
+  if(raw){
+    var r = parseUrl(raw);
+    if(r.error){ refreshDetected(); el("url").focus(); el("detected").scrollIntoView({behavior:"smooth", block:"center"}); return; }
+  }
+  runAudit();
+});
+</script>
+
+<div id="langGate" role="dialog" aria-modal="true" style="position:fixed;inset:0;z-index:9999;background:rgba(8,10,18,.88);display:flex;align-items:center;justify-content:center;padding:20px">
+  <div style="background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:24px;max-width:560px;width:100%;padding:30px;text-align:center;box-shadow:var(--shadow)">
+    <div style="font-family:Cairo,sans-serif;font-size:30px;font-weight:900">AxaoHub Audit</div>
+    <p style="color:var(--muted);font-size:18px">اختر لغتك أولًا · Choose your language first</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:20px">
+      <button data-gate-lang="ar">العربية</button><button data-gate-lang="en">English</button>
+      <button data-gate-lang="es">Español</button><button data-gate-lang="fr">Français</button>
+      <button data-gate-lang="tr">Türkçe</button><button data-gate-lang="de">Deutsch</button>
+      <button data-gate-lang="pt">Português</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var gate=document.getElementById('langGate');
+  function apply(code){
+    var lang=document.getElementById('lang'), oLang=document.getElementById('oLang');
+    if(lang){lang.value=code;lang.dispatchEvent(new Event('change',{bubbles:true}));}
+    if(oLang){oLang.value=code;oLang.dispatchEvent(new Event('change',{bubbles:true}));}
+    document.documentElement.lang=code;
+    document.documentElement.dir=(code==='ar')?'rtl':'ltr';
+    try{localStorage.setItem('axaohub-language',code);}catch(e){}
+    gate.style.display='none';
+  }
+  gate.querySelectorAll('[data-gate-lang]').forEach(function(btn){
+    btn.style.cssText='padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface2);font-weight:800';
+    btn.addEventListener('click',function(){apply(btn.getAttribute('data-gate-lang'));});
+  });
+})();
+</script>
+</body>
+</html>
