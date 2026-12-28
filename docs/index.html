@@ -146,7 +146,16 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;margin-top:44px}
 .idea .hook{color:var(--accent);font-weight:800;margin:6px 0 2px}
 .idea p{margin:2px 0;color:var(--muted);font-size:14.5px;white-space:pre-line}
 .idea .tag{display:inline-block;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:900;border-radius:999px;padding:2px 10px}
-@media print{.hero .platforms,.actions,#formCard,footer{display:none} body{background:#fff} .card{box-shadow:none}}
+@media print{
+  @page{size:A4;margin:12mm}
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  :root{--bg:#ffffff;--surface:#ffffff;--surface2:#eef0f4;--ink:#10131a;--muted:#4b5263;--line:#d8deea;--accent:#6c3df5;--accent-soft:#efe9ff;--good:#0e9f6e;--good-soft:#e2f6ee;--warn:#d97706;--warn-soft:#fdf0dd;--bad:#e02424;--bad-soft:#fde8e8}
+  body{background:#fff}
+  .hero,#formCard,#order,.actions,footer,#langGate{display:none!important}
+  .wrap{max-width:none;padding:0}
+  .card{box-shadow:none;break-inside:avoid-page;margin-bottom:14px}
+  .idea{break-inside:avoid-page}
+}
 </style>
 </head>
 <body>
@@ -281,7 +290,7 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;margin-top:44px}
       <div><label class="f">السعر الإجمالي</label><input type="text" value="$19 — ملف واحد كامل" readonly></div>
     </div>
     <button class="btn big" id="orderBtn" type="button" style="margin-top:16px">ادفع الآن عبر PayPal — $19</button>
-    <p class="hint" id="orderMsg">بيستخدم رابط الحساب والمنصة والمجال من نموذج الفحص فوق. عند الضغط بيننسخ طلبك وبيفتح رابط الدفع الآمن عبر PayPal، وبيوصلك الملف الكامل بلغتك المختارة على بريدك بعد إتمام الدفع.</p>
+    <p class="hint" id="orderMsg">بيستخدم رابط الحساب والمنصة والمجال من نموذج الفحص فوق. عند الضغط بيننسخ طلبك وبيفتح رابط الدفع الآمن عبر PayPal، وبيوصلك الملف الكامل PDF ملون وتفصيلي بلغتك المختارة على بريدك بعد إتمام الدفع.</p>
   </section>
 
   <!-- report -->
@@ -779,7 +788,7 @@ function runAudit(){
 
   html += '<div class="actions">' +
     '<button class="btn" id="copyBtn" type="button">نسخ التقرير</button>' +
-    '<button class="btn ghost" id="dlBtn" type="button">تحميل ملف التقرير</button>' +
+    '<button class="btn ghost" id="dlBtn" type="button">تحميل الملف PDF ملون</button>' +
     '<button class="btn ghost" id="againBtn" type="button">فحص حساب ثاني</button></div>' +
     '<p class="note">هاد الفحص مبني على الرابط والأرقام والإجابات اللي دخلتها. لربط مباشر مع المنصات وجلب الأرقام تلقائيًا، الخطوة التالية هي ربط واجهات ' + P.name + ' الرسمية.</p>';
 
@@ -829,12 +838,10 @@ function runAudit(){
     }
   });
   el("dlBtn").addEventListener("click", function(){
-    var blob = new Blob(["\ufeff" + textReport], {type:"text/plain;charset=utf-8"});
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "axaohub-audit-" + (user || platform) + ".txt";
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 3000);
+    var oldTitle = document.title;
+    document.title = "AxaoHub-Audit-" + (user || platform) + "-Full-Report";
+    window.print();
+    setTimeout(function(){ document.title = oldTitle; }, 1000);
   });
   el("againBtn").addEventListener("click", function(){
     el("formCard").scrollIntoView({behavior:"smooth"});
