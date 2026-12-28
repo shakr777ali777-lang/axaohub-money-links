@@ -1,5 +1,15 @@
-# axaohub.com
+# ردّاد / Raddad
 
-AxaoHub Audit — TikTok, Instagram and Facebook account audit reports for $19 per full file.
+ردّاد هو موظف ذكي للمشاريع الصغيرة: يجيب عن أسئلة العملاء، يشرح الخدمات والأسعار، يساعد على حجز المواعيد ويتابع فرص البيع.
 
-Visitors choose their language first. The full report covers account mistakes, statistics, weak likes, Explore visibility, fame and growth tips, and 30 video ideas with strong hooks and ready scripts.
+## الحالة الحالية
+
+هذه نسخة MVP تسويقية وتفاعلية تعمل على GitHub Pages. تحتوي على:
+
+- صفحة تعريفية كاملة.
+- تسعير Mini وPro وBusiness.
+- تجربة محادثة تجريبية داخل المتصفح.
+- حفظ اللغة المختارة.
+- واجهة عربية وإنجليزية، مع خيارات الإسبانية والفرنسية والتركية والألمانية والبرتغالية.
+
+الربط الحقيقي مع WhatsApp Business API، الدفع، قاعدة البيانات، وتوليد ردود AI على خادم آمن هي المرحلة التالية، ولا يجب وضع مفاتيح سرية داخل ملفات GitHub Pages.
