@@ -271,8 +271,8 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;margin-top:44px}
       <div id="questions"></div>
     </section>
 
-    <button class="btn big" id="runBtn" type="button">افحص حسابي مجانًا — معاينة النتيجة ←</button>
-    <p class="note">الفحص بيتم فورًا داخل متصفحك بناءً على الرابط والأرقام اللي دخلتها، وما بينحفظ أي شي.</p>
+    <button class="btn big" id="runBtn" type="button">ادفع الآن لفتح الفحص الكامل — $19</button>
+    <p class="note">بعد إتمام الدفع يتم تجهيز الفحص الكامل للبيانات التي أدخلتها. لن يتم تشغيل الخدمة أو إنشاء التقرير قبل الدفع.</p>
   </main>
 
   <section class="card" id="order" style="margin-top:26px">
@@ -903,7 +903,12 @@ el("runBtn").addEventListener("click", function(){
     var r = parseUrl(raw);
     if(r.error){ refreshDetected(); el("url").focus(); el("detected").scrollIntoView({behavior:"smooth", block:"center"}); return; }
   }
-  runAudit();
+  /* Do not run the audit on the static client before payment. GitHub Pages
+     cannot verify a PayPal transaction; the paid flow must be completed
+     through the order button instead of exposing the report in the browser. */
+  el("orderMsg").textContent = "أكمل بيانات الطلب ثم اضغط «ادفع الآن عبر PayPal — $19» لبدء طلب الفحص الكامل.";
+  el("order").scrollIntoView({behavior:"smooth", block:"start"});
+  el("oName").focus();
 });
 </script>
 
