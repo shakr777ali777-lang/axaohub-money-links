@@ -271,7 +271,7 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;margin-top:44px}
       <div id="questions"></div>
     </section>
 
-    <button class="btn big" id="runBtn" type="button">افحص حسابي وطلّع الملف الكامل ←</button>
+    <button class="btn big" id="runBtn" type="button">افحص حسابي مجانًا — معاينة النتيجة ←</button>
     <p class="note">الفحص بيتم فورًا داخل متصفحك بناءً على الرابط والأرقام اللي دخلتها، وما بينحفظ أي شي.</p>
   </main>
 
@@ -795,6 +795,35 @@ function runAudit(){
   var rep = el("report");
   rep.innerHTML = html;
   rep.className = "show";
+
+  /* PAYWALL: free preview only — full file is delivered after $19 payment */
+  (function(){
+    var secs = rep.querySelectorAll(".sec");
+    for(var i=1;i<secs.length;i++){ secs[i].parentNode.removeChild(secs[i]); }
+    var grids = rep.querySelectorAll(".grid.cols2");
+    for(var g=0;g<grids.length;g++){ grids[g].parentNode.removeChild(grids[g]); }
+    var issueEls = rep.querySelectorAll(".issue");
+    for(var j=0;j<issueEls.length;j++){
+      if(j>=3){ issueEls[j].parentNode.removeChild(issueEls[j]); }
+      else { var ps=issueEls[j].querySelectorAll("p"); for(var k=0;k<ps.length;k++){ ps[k].parentNode.removeChild(ps[k]); } }
+    }
+    var lock = document.createElement("section");
+    lock.className = "card sec";
+    lock.style.cssText = "text-align:center;border:2px solid var(--accent)";
+    lock.innerHTML = '<div style="font-size:44px">🔒</div>' +
+      '<h2>الملف الكامل مقفل — $19</h2>' +
+      '<p class="sub">هذه معاينة مجانية: النتيجة وأهم ٣ أخطاء فقط. الملف الكامل PDF الملون والتفصيلي يشمل: كل الأخطاء مع الحلول، ليش ما بيظهر حسابك بالإكسبلور، إحصائيات الفيديوهات واللايكات وليش اللايكات ضعيفة، نصائح الشهرة والنمو، خطة ١٤ يوم، بايو مقترح، خطّافات جاهزة، و٣٠ فكرة فيديو بهوك قوي وسكربت — بلغتك المختارة.</p>' +
+      '<button class="btn big" id="paywallBtn" type="button">افتح الملف الكامل — ادفع $19 عبر PayPal</button>' +
+      '<p class="hint">بعد إتمام الدفع يوصلك الملف الكامل PDF على بريدك الإلكتروني.</p>';
+    var actions = rep.querySelector(".actions");
+    if(actions){
+      rep.insertBefore(lock, actions);
+      actions.innerHTML = '<button class="btn ghost" id="againBtn" type="button">فحص حساب ثاني</button>';
+    } else { rep.appendChild(lock); }
+    var pb = document.getElementById("paywallBtn");
+    if(pb){ pb.addEventListener("click", function(){ document.getElementById("order").scrollIntoView({behavior:"smooth"}); }); }
+  })();
+
   rep.scrollIntoView({behavior:"smooth", block:"start"});
 
   /* plain-text report for copy/download */
@@ -824,7 +853,7 @@ function runAudit(){
   built.ideas.forEach(function(d){ lines.push(d.title); lines.push("Hook: " + d.hook); lines.push(d.script); lines.push(""); });
   var textReport = lines.join("\n");
 
-  el("copyBtn").addEventListener("click", function(){
+  el("copyBtn") && el("copyBtn").addEventListener("click", function(){
     var btn = this;
     function done(){ btn.textContent = "تم النسخ ✓"; setTimeout(function(){ btn.textContent = "نسخ التقرير"; }, 2000); }
     if(navigator.clipboard && navigator.clipboard.writeText){
@@ -837,7 +866,7 @@ function runAudit(){
       document.body.removeChild(ta);
     }
   });
-  el("dlBtn").addEventListener("click", function(){
+  el("dlBtn") && el("dlBtn").addEventListener("click", function(){
     var oldTitle = document.title;
     document.title = "AxaoHub-Audit-" + (user || platform) + "-Full-Report";
     window.print();
