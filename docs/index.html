@@ -290,6 +290,7 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;margin-top:44px}
       <div><label class="f">السعر الإجمالي</label><input type="text" value="$19 — ملف واحد كامل" readonly></div>
     </div>
     <button class="btn big" id="orderBtn" type="button" style="margin-top:16px">ادفع الآن عبر PayPal — $19</button>
+    <button class="btn big" id="unlockBtn" type="button" style="margin-top:10px;display:none;background:var(--good)">تم الدفع — أنشئ ملف PDF الكامل</button>
     <p class="hint" id="orderMsg">بيستخدم رابط الحساب والمنصة والمجال من نموذج الفحص فوق. عند الضغط بيننسخ طلبك وبيفتح رابط الدفع الآمن عبر PayPal، وبيوصلك الملف الكامل PDF ملون وتفصيلي بلغتك المختارة على بريدك بعد إتمام الدفع.</p>
   </section>
 
@@ -318,6 +319,7 @@ var QUESTIONS = [
   {id:"series",  q:"عندك سلاسل / أجزاء الناس بتتابعها؟", s:"جزء ١، جزء ٢… بيرجعوا عشانه"}
 ];
 var answers = {};
+var reportUnlocked = false;
 QUESTIONS.forEach(function(q){ answers[q.id] = null; });
 
 function el(id){ return document.getElementById(id); }
@@ -796,8 +798,9 @@ function runAudit(){
   rep.innerHTML = html;
   rep.className = "show";
 
-  /* PAYWALL: free preview only — full file is delivered after $19 payment */
+  /* Keep the complete report hidden until the paid flow is confirmed by the user. */
   (function(){
+    if(reportUnlocked) return;
     var secs = rep.querySelectorAll(".sec");
     for(var i=1;i<secs.length;i++){ secs[i].parentNode.removeChild(secs[i]); }
     var grids = rep.querySelectorAll(".grid.cols2");
@@ -892,9 +895,16 @@ el("orderBtn").addEventListener("click", function(){
     "لغة الملف: " + LANGS[el("oLang").value],
     "السعر: $19"].join("\n");
   var msg = el("orderMsg");
-  function done(){ msg.textContent = "✓ تم نسخ تفاصيل طلبك ($19، لغة الملف: " + LANGS[el("oLang").value] + "). أكمل الدفع في صفحة PayPal التي فتحت، واحتفظ بتفاصيل الطلب المنسوخة."; window.open("https://www.paypal.com/ncp/payment/8P6KPZRZKLL9N","_blank","noopener"); }
+  function done(){ msg.textContent = "✓ تم نسخ تفاصيل طلبك ($19، لغة الملف: " + LANGS[el("oLang").value] + "). أكمل الدفع في صفحة PayPal، ثم ارجع واضغط «تم الدفع — أنشئ ملف PDF الكامل»."; el("unlockBtn").style.display="block"; window.open("https://www.paypal.com/ncp/payment/8P6KPZRZKLL9N","_blank","noopener"); }
   if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(order).then(done, done); }
   else { msg.textContent = order; }
+});
+
+el("unlockBtn").addEventListener("click", function(){
+  reportUnlocked = true;
+  var raw = el("url").value.trim();
+  if(raw){ var r = parseUrl(raw); if(r.error){ refreshDetected(); el("url").focus(); return; } }
+  runAudit();
 });
 
 el("runBtn").addEventListener("click", function(){
@@ -954,7 +964,7 @@ el("runBtn").addEventListener("click", function(){
     text('.hero h1',t.title); text('.hero p',t.intro); text('.hero p:nth-of-type(2)',t.note);
     text('#formCard section:nth-of-type(1) .step-head h2',t.account); text('#formCard section:nth-of-type(1) .step-head span',t.accountSub); label('url',t.url); text('#demoBtn',t.demo); text('#formCard section:nth-of-type(1) .hint',t.urlHint);
     text('#formCard section:nth-of-type(2) .step-head h2',t.stats); text('#formCard section:nth-of-type(2) .step-head span',t.statsSub); text('#formCard section:nth-of-type(3) .step-head h2',t.habits); text('#formCard section:nth-of-type(3) .step-head span',t.habitsSub);
-    text('#runBtn',t.pay); text('#formCard .note',t.payNote); text('#order h2',t.order); text('#order .step-head span',t.orderSub); label('oName',t.name); label('oEmail',t.email); label('oLang',t.orderLang); text('#order .fields label[for="oLang"]',t.orderLang); text('#orderBtn',t.payBtn); text('#orderMsg',t.orderMsg); text('footer',t.footer); label('lang',t.langLabel);
+    text('#runBtn',t.pay); text('#formCard .note',t.payNote); text('#order h2',t.order); text('#order .step-head span',t.orderSub); label('oName',t.name); label('oEmail',t.email); label('oLang',t.orderLang); text('#order .fields label[for="oLang"]',t.orderLang); text('#orderBtn',t.payBtn); text('#unlockBtn',{ar:'تم الدفع — أنشئ ملف PDF الكامل',en:'Paid — create the full PDF',es:'Pagado — crear el PDF completo',fr:'Payé — créer le PDF complet',tr:'Ödendi — tam PDF oluştur',de:'Bezahlt — vollständige PDF erstellen',pt:'Pago — criar o PDF completo'}[code]); text('#orderMsg',t.orderMsg); text('footer',t.footer); label('lang',t.langLabel);
     var f=F[code]||F.ar;
     ['followers','following','posts','avgViews','avgLikes','avgComments','perWeek','totalLikes','bestViews'].forEach(function(id){label(id,f[id]);});
     label('platform',t.platform); label('niche',t.niche); label('goal',t.goal);
